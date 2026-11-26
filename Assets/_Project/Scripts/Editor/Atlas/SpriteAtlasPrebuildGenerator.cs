@@ -11,11 +11,38 @@ using UnityEngine.U2D;
 
 namespace Game.Editor.Atlas
 {
-    /// <summary>Rebuilds the gem sprite atlas before every build, so it always matches the sprites in the gem folder.</summary>
+    /// <summary>
+    /// Rebuilds the game's sprite atlases before every build, so each always matches the sprites in its folder:
+    /// one for the gems and one for the UI. Both ship inside the build (they are needed on every screen).
+    /// </summary>
     public sealed class SpriteAtlasPrebuildGenerator : IPreprocessBuildWithReport
     {
-        private const string GemFolder = "Assets/_Project/Art/Gems";
-        private const string AtlasPath = "Assets/_Project/Art/Atlases/SPR_Atlas_Gems.spriteatlasv2";
+        // One atlas per job. Each is scoped to one folder, so package or built-in sprites can never end up in it.
+        private readonly struct AtlasJob
+        {
+            public string Folder { get; }
+            public string AtlasPath { get; }
+            public TextureImporterFormat AndroidFormat { get; }
+            public TextureImporterFormat IosFormat { get; }
+
+            public AtlasJob(string folder, string atlasPath, TextureImporterFormat androidFormat, TextureImporterFormat iosFormat)
+            {
+                Folder = folder;
+                AtlasPath = atlasPath;
+                AndroidFormat = androidFormat;
+                IosFormat = iosFormat;
+            }
+        }
+
+        public const string GemAtlasPath = "Assets/_Project/Art/Atlases/SPR_Atlas_Gems.spriteatlasv2";
+        public const string UiAtlasPath = "Assets/_Project/Art/Atlases/SPR_Atlas_UI.spriteatlasv2";
+
+        // Gems are big and detailed (ASTC 6x6 is smaller); UI is small and crisp, so it gets the sharper ASTC 4x4.
+        private static readonly AtlasJob[] Jobs =
+        {
+            new AtlasJob("Assets/_Project/Art/Gems", GemAtlasPath, TextureImporterFormat.ASTC_6x6, TextureImporterFormat.ASTC_4x4),
+            new AtlasJob("Assets/_Project/UI", UiAtlasPath, TextureImporterFormat.ASTC_4x4, TextureImporterFormat.ASTC_4x4)
+        };
 
         public int callbackOrder => 0;
 
@@ -29,8 +56,13 @@ namespace Game.Editor.Atlas
             // Packing is Disabled by default: an atlas would still import and look fine, but never pack.
             EditorSettings.spritePackerMode = SpritePackerMode.SpriteAtlasV2;
 
-            // Scoped to the gem folder so package sprites can never end up in the atlas.
-            var guids = AssetDatabase.FindAssets("t:Sprite", new[] { GemFolder });
+            foreach (var job in Jobs)
+                Generate(job);
+        }
+
+        private static void Generate(AtlasJob job)
+        {
+            var guids = AssetDatabase.FindAssets("t:Sprite", new[] { job.Folder });
             var sprites = guids
                 .Select(AssetDatabase.GUIDToAssetPath)
                 .Select(AssetDatabase.LoadAssetAtPath<Sprite>)
@@ -40,34 +72,34 @@ namespace Game.Editor.Atlas
 
             if (sprites.Length == 0)
             {
-                Debug.LogWarning($"[SpriteAtlas] No sprites found in {GemFolder}");
+                Debug.LogWarning($"[SpriteAtlas] No sprites found in {job.Folder}");
                 return;
             }
 
             SpriteAtlasAsset atlasAsset;
-            if (File.Exists(AtlasPath))
+            if (File.Exists(job.AtlasPath))
             {
-                atlasAsset = SpriteAtlasAsset.Load(AtlasPath);
-                var existing = AssetDatabase.LoadAssetAtPath<SpriteAtlas>(AtlasPath);
+                atlasAsset = SpriteAtlasAsset.Load(job.AtlasPath);
+                var existing = AssetDatabase.LoadAssetAtPath<SpriteAtlas>(job.AtlasPath);
                 atlasAsset.Remove(existing.GetPackables());
             }
             else
             {
                 atlasAsset = new SpriteAtlasAsset();
-                Directory.CreateDirectory(Path.GetDirectoryName(AtlasPath));
+                Directory.CreateDirectory(Path.GetDirectoryName(job.AtlasPath));
             }
 
             atlasAsset.Add(sprites);
-            SpriteAtlasAsset.Save(atlasAsset, AtlasPath);
-            AssetDatabase.ImportAsset(AtlasPath);
+            SpriteAtlasAsset.Save(atlasAsset, job.AtlasPath);
+            AssetDatabase.ImportAsset(job.AtlasPath);
 
-            ConfigureImporter();
-            Debug.Log($"[SpriteAtlas] {AtlasPath} now holds {sprites.Length} sprites");
+            ConfigureImporter(job);
+            Debug.Log($"[SpriteAtlas] {job.AtlasPath} now holds {sprites.Length} sprites");
         }
 
-        private static void ConfigureImporter()
+        private static void ConfigureImporter(AtlasJob job)
         {
-            var importer = AssetImporter.GetAtPath(AtlasPath) as SpriteAtlasImporter;
+            var importer = AssetImporter.GetAtPath(job.AtlasPath) as SpriteAtlasImporter;
             if (importer == null) return;
 
             var textureSettings = importer.textureSettings;
@@ -75,7 +107,8 @@ namespace Game.Editor.Atlas
             textureSettings.generateMipMaps = false;
             importer.textureSettings = textureSettings;
 
-            // Padding and alpha dilation stop neighbouring gems bleeding colour into each other.
+            // Padding and alpha dilation stop neighbouring sprites bleeding colour into each other. Tight packing stays
+            // off so 9-slice sprites keep their full rectangle.
             var packingSettings = importer.packingSettings;
             packingSettings.padding = 4;
             packingSettings.enableAlphaDilation = true;
@@ -83,10 +116,10 @@ namespace Game.Editor.Atlas
             packingSettings.enableTightPacking = false;
             importer.packingSettings = packingSettings;
 
-            SetPlatformFormat(importer, "Android", TextureImporterFormat.ASTC_6x6);
-            SetPlatformFormat(importer, "iPhone", TextureImporterFormat.ASTC_4x4);
+            SetPlatformFormat(importer, "Android", job.AndroidFormat);
+            SetPlatformFormat(importer, "iPhone", job.IosFormat);
 
-            // Gems are needed in every level, so the atlas ships inside the build.
+            // Both atlases are needed on every screen, so they ship inside the build.
             importer.includeInBuild = true;
             importer.SaveAndReimport();
         }
