@@ -27,6 +27,29 @@ All measurements on the **test device** unless stated. Development build, Profil
 | | Baseline | Cold start | | | |
 | | Baseline | Build size | | | |
 
+### Week 5 UI performance (Unity Editor Play mode, Game view 1404x790, `UnityStats` + `ProfilerRecorder`)
+
+Method: a probe walks the app through six scenarios (Main Menu idle, Level Select idle, Gameplay idle, HUD only with the board hidden, 3 real turns, Pause popup open) for 150 frames each (the turn scenario until three turns finish), and records per scenario: batches, draw calls and SetPass calls (`UnityStats`), `Canvas.BuildBatch` and `Layout` marker times (`ProfilerRecorder`), and managed allocation per frame (`GC.GetAllocatedBytesForCurrentThread`, no allocation in the probe itself). Editor numbers, not device numbers: re-measure on the phone in week 8. "Batches" includes a baseline of about 3 to 4 from the camera and 2D renderer, so the UI part is the difference.
+
+| Date | Change | Metric | Before | After | Notes |
+|---|---|---|---|---|---|
+| 2026-11-26 | UI sprites packed in `SPR_Atlas_UI`: own 9-slice button (`SPR_UI_Button`) replaces Unity's built-in sprite (which cannot be atlased), `SPR_UI_Star`, and a solid fill (`SPR_UI_Solid`) replaces the default white texture of backgrounds and dims | Level Select batches | 15-16 | 8 | SetPass calls 12-13 to 8. After only the button and the star: 13, so the default white texture was the bigger cause |
+| 2026-11-26 | same | Main Menu batches | 6 | 4 | SetPass 5 to 4 |
+| 2026-11-26 | same | HUD only (board hidden) batches | 5 | 4 | SetPass 5 to 4 |
+| 2026-11-26 | same | Pause popup scenario batches | 72-74 | 71 | includes the 64 board draw calls |
+| 2026-11-26 | (measured, not changed) | HUD canvas rebuild per turn | 0.01 ms | n/a | `Canvas.BuildBatch`, 1 to 2 rebuilds per 3 turns |
+| 2026-11-26 | (measured, not changed) | UI managed GC alloc / frame | 0 B | 0 B | on every screen |
+| 2026-11-26 | (audited, not changed) | Raycast targets | 25 of 76 graphics | 25 | all 25 needed: 10 buttons, 5 lock overlays, 5 page and popup blockers, plus the pause button |
+
+**Decisions made from the numbers**
+- **Split the HUD into static and dynamic canvases: not done.** The labels change once per turn and the whole HUD canvas rebuild costs 0.01 ms; a split would add a nested canvas for no measurable gain. To revisit only if the device shows a rebuild cost.
+- **Raycast Target cleanup: nothing to do.** Text, stars and panels were created with it off; only graphics that must catch or block touches have it on.
+- **UI atlas: done**, because it halved Level Select's batches.
+
+**Open items**
+- **Gameplay draw calls: 68-69 against the budget of 50 (the 64 gems are separate draw calls; SetPass is only 5 to 6 because the SRP Batcher is on).** Turning dynamic batching on in the URP asset did not change it (68). To investigate in week 8 on the device (for example one mesh for the board, or checking why the 2D renderer does not merge the gem sprites).
+- TextMeshPro text uses its own font atlas texture, which cannot go into the sprite atlas, so text and images still alternate between two textures.
+
 ### Week 4 board animations (`BoardView`, Unity Editor Play mode, `GC Allocated In Frame`, median over frames)
 
 Method: a probe samples the per-frame allocation counter without allocating itself (preallocated arrays), first for 240 idle frames, then for the frames of 6 turns (a swap plus its cascade). The Editor allocates about 22 KB per frame on its own, so the number that matters is the **difference** between turn frames and idle frames. Editor numbers; re-measure on the test device in week 8.
