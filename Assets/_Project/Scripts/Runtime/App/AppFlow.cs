@@ -76,7 +76,9 @@ namespace Game.Runtime.App
             _navigator.Go(AppScreen.LevelSelect);
         }
 
-        // The gameplay screen is shown first so the board is built on an active board.
+        // The gameplay screen is shown first so the board is built while its objects are active. Measured: building it
+        // first also works today (same gems, same HUD), but then each gem's OnEnable would only run later, so this order
+        // is the safer habit, not a requirement.
         public void PlayLevel(int levelIndex)
         {
             _navigator.Go(AppScreen.Gameplay);
