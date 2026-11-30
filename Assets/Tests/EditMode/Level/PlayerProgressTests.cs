@@ -100,6 +100,75 @@ namespace Game.Tests.EditMode.Level
         }
 
         [Test]
+        public void ToArray_ReturnsACopy_SoChangingItDoesNotChangeTheProgress()
+        {
+            var progress = new PlayerProgress(3);
+            progress.RecordResult(0, 2);
+
+            var copy = progress.ToArray();
+            copy[0] = 0;
+
+            Assert.That(copy.Length, Is.EqualTo(3));
+            Assert.That(progress.GetStars(0), Is.EqualTo(2));
+        }
+
+        [Test]
+        public void Restore_SetsTheStarsAndUnlocksFollow()
+        {
+            var progress = new PlayerProgress(5);
+
+            progress.Restore(new[] { 2, 1, 0, 0, 0 });
+
+            Assert.That(progress.GetStars(0), Is.EqualTo(2));
+            Assert.That(progress.IsUnlocked(2), Is.True);
+            Assert.That(progress.IsUnlocked(3), Is.False);
+        }
+
+        [Test]
+        public void Restore_RaisesTheEventOnlyForLevelsThatChanged()
+        {
+            var progress = new PlayerProgress(3);
+            progress.RecordResult(0, 2);
+            var changed = new System.Collections.Generic.List<int>();
+            progress.LevelStarsChanged += changed.Add;
+
+            progress.Restore(new[] { 2, 3, 0 });
+
+            Assert.That(changed, Is.EqualTo(new[] { 1 }));
+        }
+
+        [Test]
+        public void Restore_NeverLowersStarsAlreadyEarned()
+        {
+            // Loading an older save later in a session must not take away what the player just earned.
+            var progress = new PlayerProgress(3);
+            progress.RecordResult(0, 3);
+
+            progress.Restore(new[] { 1, 0, 0 });
+
+            Assert.That(progress.GetStars(0), Is.EqualTo(3));
+        }
+
+        [Test]
+        public void Restore_ArrayLengthDiffers_UsesTheOverlapOnly()
+        {
+            var shorter = new PlayerProgress(2);
+            var longer = new PlayerProgress(4);
+
+            shorter.Restore(new[] { 1, 2, 3, 3 });
+            longer.Restore(new[] { 3 });
+
+            Assert.That(shorter.ToArray(), Is.EqualTo(new[] { 1, 2 }));
+            Assert.That(longer.ToArray(), Is.EqualTo(new[] { 3, 0, 0, 0 }));
+        }
+
+        [Test]
+        public void Restore_Null_Throws()
+        {
+            Assert.Throws<ArgumentNullException>(() => new PlayerProgress(2).Restore(null));
+        }
+
+        [Test]
         public void InvalidArguments_Throw()
         {
             var progress = new PlayerProgress(5);

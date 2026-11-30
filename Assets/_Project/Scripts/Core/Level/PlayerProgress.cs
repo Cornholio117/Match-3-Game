@@ -4,8 +4,7 @@ namespace Game.Core.Level
 {
     /// <summary>
     /// What the player has achieved: the best stars on each level, and so which levels are unlocked. Level 1 is always
-    /// open; a level opens when the one before it has at least one star. Kept in memory for now; the save system
-    /// will store and restore it.
+    /// open; a level opens when the one before it has at least one star. ProgressStore saves and restores it.
     /// </summary>
     public sealed class PlayerProgress
     {
@@ -52,6 +51,31 @@ namespace Game.Core.Level
         {
             CheckIndex(levelIndex);
             return levelIndex + 1 < _stars.Length;
+        }
+
+        /// <summary>A copy of the best stars of every level, in level order (for saving).</summary>
+        public int[] ToArray()
+        {
+            var copy = new int[_stars.Length];
+            Array.Copy(_stars, copy, _stars.Length);
+            return copy;
+        }
+
+        /// <summary>
+        /// Applies saved stars. Values are clamped to 0..3, levels the game does not have are ignored, and stars
+        /// already earned are never lowered. LevelStarsChanged is raised for each level that went up, so screens refresh.
+        /// </summary>
+        public void Restore(int[] savedStars)
+        {
+            if (savedStars == null)
+                throw new ArgumentNullException(nameof(savedStars));
+
+            var count = Math.Min(savedStars.Length, _stars.Length);
+            for (var i = 0; i < count; i++)
+            {
+                var stars = Math.Max(0, Math.Min(StarRating.MaxStars, savedStars[i]));
+                RecordResult(i, stars);
+            }
         }
 
         /// <summary>Keeps the best result. Returns true when the stars on that level went up.</summary>

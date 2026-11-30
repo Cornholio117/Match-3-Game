@@ -13,5 +13,10 @@ namespace Game.Core.Services
             json = null;
             return false;
         }
+
+        public void Delete(string key)
+        {
+            // Intentionally empty: nothing is stored.
+        }
     }
 }
