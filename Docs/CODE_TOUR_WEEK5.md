@@ -81,6 +81,18 @@ for (var i = 0; i < steps.Count; i++)
   new special gem.
 - **Steps:** Clear Clear Clear, Spawn Spawn Spawn, Clear Clear Clear: the first three clears are wave 1 (3 x 10 = 30);
   a Clear right after a Spawn starts wave 2 (3 x 10 x 2 = 60); total 90.
+- **A full trace** (Clear x3, Create, Spawn x3, Clear x3, Spawn x3, Clear x3):
+
+  | Steps | wave | Gem value | Running total |
+  |---|---|---|---|
+  | Clear x3 | 1 | 10 x 1 each | 30 |
+  | Create | 1 | +50 bonus | 80 |
+  | Spawn x3 | | `previousWasSpawn` becomes true | 80 |
+  | Clear x3 | 2 (`wave++` at the first one) | 10 x 2 each | 140 |
+  | Spawn x3 | | | 140 |
+  | Clear x3 | 3, capped: `Math.Min(3, 2)` = 2 | 10 x 2 each | 200 |
+
+  A **wave** is one full round of the board (clear, fall, refill). Every gem of a wave counts the same.
 - **Test story:** `Calculate_Cascade_SecondWaveCountsDoubleAndLaterWavesStayAtDoubleByDefault`.
 - **Trap:** the cap. Without it a lucky cascade won level 1 in two turns (seen on the phone). The cap and the level goals
   were chosen by measuring virtual players (`LevelBalanceTests`), not by guessing.
@@ -131,3 +143,6 @@ public void HandleBackPress()
 - Is a number a guess? Is there a test or a measurement behind it?
 - Does a rule live in a view instead of a presenter or model?
 - Would the code still be right on the **first** try after launch, on the **real device**, with the **real input**?
+
+## Week 5 review (2026-11-29): about 4 of 5
+Wave multiplier needed a trace (right total by luck); the stars-before-popup order, star thresholds, back-button cases and the measure-first decisions were all correct.
