@@ -7,6 +7,9 @@ namespace Game.Core.UI
     {
         void OpenLevelSelect();
 
+        /// <summary>Shows the shop screen.</summary>
+        void OpenShop();
+
         /// <summary>Starts the level with this index and shows the gameplay screen.</summary>
         void PlayLevel(int levelIndex);
 

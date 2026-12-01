@@ -11,6 +11,7 @@ namespace Game.Tests.EditMode.UI
         {
             public event Action<int> LevelClicked;
             public event Action BackClicked;
+            public event Action ShopClicked;
             public readonly int[] Stars = { -1, -1, -1, -1, -1 };
             public readonly bool[] Unlocked = new bool[5];
             public int ShowCalls;
@@ -31,6 +32,11 @@ namespace Game.Tests.EditMode.UI
             {
                 BackClicked?.Invoke();
             }
+
+            public void PressShop()
+            {
+                ShopClicked?.Invoke();
+            }
         }
 
         private sealed class FakeMenuFlow : IMenuFlow
@@ -38,9 +44,15 @@ namespace Game.Tests.EditMode.UI
             public int PlayCalls;
             public int PlayedLevel = -1;
             public int GoBackCalls;
+            public int OpenShopCalls;
 
             public void OpenLevelSelect()
             {
+            }
+
+            public void OpenShop()
+            {
+                OpenShopCalls++;
             }
 
             public void PlayLevel(int levelIndex)
@@ -102,6 +114,18 @@ namespace Game.Tests.EditMode.UI
         }
 
         [Test]
+        public void ShopClicked_OpensTheShop()
+        {
+            var view = new FakeLevelSelectView();
+            var flow = new FakeMenuFlow();
+            new LevelSelectPresenter(new PlayerProgress(5), view, flow).Enable();
+
+            view.PressShop();
+
+            Assert.That(flow.OpenShopCalls, Is.EqualTo(1));
+        }
+
+        [Test]
         public void LevelClicked_LockedLevel_DoesNothing()
         {
             var player = new PlayerProgress(5);
@@ -154,8 +178,10 @@ namespace Game.Tests.EditMode.UI
             player.RecordResult(0, 1);
             view.PressLevel(0);
             view.PressBack();
+            view.PressShop();
 
             Assert.That(view.ShowCalls, Is.EqualTo(callsBefore));
+            Assert.That(flow.OpenShopCalls, Is.EqualTo(0));
             Assert.That(flow.PlayCalls, Is.EqualTo(0));
             Assert.That(flow.GoBackCalls, Is.EqualTo(0));
         }

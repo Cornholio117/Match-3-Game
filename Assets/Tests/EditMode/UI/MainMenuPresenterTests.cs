@@ -32,6 +32,10 @@ namespace Game.Tests.EditMode.UI
                 PlayedLevel = levelIndex;
             }
 
+            public void OpenShop()
+            {
+            }
+
             public void GoBack()
             {
                 GoBackCalls++;

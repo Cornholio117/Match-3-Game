@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace Game.Runtime.UI
 {
-    /// <summary>The level select screen on screen: a button per level and a Back button. It only reports taps.</summary>
+    /// <summary>The level select screen on screen: a button per level, a Shop button and a Back button. It only reports taps.</summary>
     public sealed class LevelSelectView : MonoBehaviour, ILevelSelectView
     {
         [Header("References")]
@@ -13,14 +13,18 @@ namespace Game.Runtime.UI
         [SerializeField] private LevelButtonView[] _levelButtons = new LevelButtonView[0];
         [SerializeField] private Button _backButton;
 
+        [Tooltip("Opens the shop screen.")]
+        [SerializeField] private Button _shopButton;
+
         public event Action<int> LevelClicked;
         public event Action BackClicked;
+        public event Action ShopClicked;
 
         private void Awake()
         {
-            if (_backButton == null || _levelButtons.Length == 0)
+            if (_backButton == null || _shopButton == null || _levelButtons.Length == 0)
             {
-                GameLog.Error(nameof(LevelSelectView), $"Missing Back button or level buttons on {name}");
+                GameLog.Error(nameof(LevelSelectView), $"Missing Back button, Shop button or level buttons on {name}");
                 enabled = false;
             }
         }
@@ -32,6 +36,9 @@ namespace Game.Runtime.UI
 
             if (_backButton != null)
                 _backButton.onClick.AddListener(HandleBackButton);
+
+            if (_shopButton != null)
+                _shopButton.onClick.AddListener(HandleShopButton);
         }
 
         private void OnDisable()
@@ -41,6 +48,9 @@ namespace Game.Runtime.UI
 
             if (_backButton != null)
                 _backButton.onClick.RemoveListener(HandleBackButton);
+
+            if (_shopButton != null)
+                _shopButton.onClick.RemoveListener(HandleShopButton);
         }
 
         public void ShowLevel(int levelIndex, int stars, bool unlocked)
@@ -59,6 +69,11 @@ namespace Game.Runtime.UI
         private void HandleBackButton()
         {
             BackClicked?.Invoke();
+        }
+
+        private void HandleShopButton()
+        {
+            ShopClicked?.Invoke();
         }
     }
 }

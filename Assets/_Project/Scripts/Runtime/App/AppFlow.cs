@@ -1,3 +1,4 @@
+using Game.Core.Economy;
 using Game.Core.UI;
 using Game.Runtime.Board;
 using Game.Runtime.Level;
@@ -15,11 +16,16 @@ namespace Game.Runtime.App
     public sealed class AppFlow : MonoBehaviour, IMenuFlow
     {
         [Header("References")]
+        [SerializeField] private Bootstrap _bootstrap;
         [SerializeField] private LevelSession _session;
         [SerializeField] private PopupManager _popups;
         [SerializeField] private BoardController _board;
         [SerializeField] private MainMenuView _mainMenu;
         [SerializeField] private LevelSelectView _levelSelect;
+        [SerializeField] private ShopView _shop;
+
+        [Tooltip("Every coin label in the menus (main menu, level select). The shop screen shows its own coins.")]
+        [SerializeField] private CoinCounterView[] _coinCounters = new CoinCounterView[0];
 
         [Tooltip("One per screen, in any order.")]
         [SerializeField] private ScreenView[] _screens = new ScreenView[0];
@@ -30,21 +36,30 @@ namespace Game.Runtime.App
         private readonly ScreenNavigator _navigator = new ScreenNavigator(AppScreen.MainMenu);
         private MainMenuPresenter _mainMenuPresenter;
         private LevelSelectPresenter _levelSelectPresenter;
+        private ShopPresenter _shopPresenter;
+        private CoinCounterPresenter[] _coinPresenters;
 
         /// <summary>The screen that is showing now.</summary>
         public AppScreen CurrentScreen => _navigator.Current;
 
         private void Awake()
         {
-            if (_session == null || _popups == null || _board == null || _mainMenu == null || _levelSelect == null || _screens.Length == 0)
+            if (_bootstrap == null || _shop == null || _session == null || _popups == null || _board == null || _mainMenu == null || _levelSelect == null || _screens.Length == 0)
             {
-                GameLog.Error(nameof(AppFlow), $"Missing session, popups, board, menu views or screens on {name}");
+                GameLog.Error(nameof(AppFlow), $"Missing bootstrap, shop, session, popups, board, menu views or screens on {name}");
                 enabled = false;
                 return;
             }
 
             _mainMenuPresenter = new MainMenuPresenter(_mainMenu, this);
             _levelSelectPresenter = new LevelSelectPresenter(_session.Player, _levelSelect, this);
+
+            var wallet = _bootstrap.Wallet;
+            var boosters = _bootstrap.Boosters;
+            _shopPresenter = new ShopPresenter(new ShopModel(wallet, boosters, _bootstrap.Economy), wallet, boosters, _shop, this);
+            _coinPresenters = new CoinCounterPresenter[_coinCounters.Length];
+            for (var i = 0; i < _coinCounters.Length; i++)
+                _coinPresenters[i] = new CoinCounterPresenter(wallet, _coinCounters[i]);
         }
 
         private void OnEnable()
@@ -54,6 +69,9 @@ namespace Game.Runtime.App
             _popups.BackPressedWithoutPopup += HandleBackWithoutPopup;
             _mainMenuPresenter.Enable();
             _levelSelectPresenter.Enable();
+            _shopPresenter.Enable();
+            for (var i = 0; i < _coinPresenters.Length; i++)
+                _coinPresenters[i].Enable();
         }
 
         private void OnDisable()
@@ -63,6 +81,9 @@ namespace Game.Runtime.App
             _popups.BackPressedWithoutPopup -= HandleBackWithoutPopup;
             _mainMenuPresenter.Disable();
             _levelSelectPresenter.Disable();
+            _shopPresenter.Disable();
+            for (var i = 0; i < _coinPresenters.Length; i++)
+                _coinPresenters[i].Disable();
         }
 
         // Start, not Awake: every screen's objects have woken up, so hiding them is safe.
@@ -74,6 +95,11 @@ namespace Game.Runtime.App
         public void OpenLevelSelect()
         {
             _navigator.Go(AppScreen.LevelSelect);
+        }
+
+        public void OpenShop()
+        {
+            _navigator.Go(AppScreen.Shop);
         }
 
         // The gameplay screen is shown first so the board is built while its objects are active. Measured: building it
@@ -125,13 +151,14 @@ namespace Game.Runtime.App
             OpenLevelSelect();
         }
 
-        // Back with no popup open: on the level select screen it goes back to the menu; in a level it opens the pause
+        // Back with no popup open: on the level select and shop screens it goes back one screen; in a level it opens the pause
         // popup (the usual Android behaviour); on the main menu there is nowhere to go yet.
         private void HandleBackWithoutPopup()
         {
             switch (_navigator.Current)
             {
                 case AppScreen.LevelSelect:
+                case AppScreen.Shop:
                     _navigator.Back();
                     break;
                 case AppScreen.Gameplay:

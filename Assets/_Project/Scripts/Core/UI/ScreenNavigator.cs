@@ -9,7 +9,8 @@ namespace Game.Core.UI
         None = 0,
         MainMenu = 1,
         LevelSelect = 2,
-        Gameplay = 3
+        Gameplay = 3,
+        Shop = 4
     }
 
     /// <summary>

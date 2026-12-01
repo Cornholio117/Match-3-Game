@@ -24,14 +24,21 @@ namespace Game.Runtime
         public IAudioService Audio { get; private set; }
         public IAnalyticsService Analytics { get; private set; }
 
+        private EconomyRules _economy;
+        private Wallet _wallet;
+        private BoosterInventory _boosters;
+
+        // The three economy objects are created on first use, like LevelSession.Player, so other objects can ask for
+        // them in their own Awake without depending on which object Unity wakes first.
+
         /// <summary>The reward and price numbers, taken from the economy config.</summary>
-        public EconomyRules Economy { get; private set; }
+        public EconomyRules Economy => _economy ??= _economyConfig.ToRules();
 
         /// <summary>The player's coins. One instance for the whole run; ProgressSaver loads and saves it.</summary>
-        public Wallet Wallet { get; private set; }
+        public Wallet Wallet => _wallet ??= new Wallet();
 
         /// <summary>The player's hammers.</summary>
-        public BoosterInventory Boosters { get; private set; }
+        public BoosterInventory Boosters => _boosters ??= new BoosterInventory();
 
         // Awake is the right place: services must exist before any other script reads them in Start.
         private void Awake()
@@ -46,9 +53,6 @@ namespace Game.Runtime
             Save = _useFileSave ? (ISaveService)new FileSaveService(Application.persistentDataPath) : new NullSaveService();
             Audio = new NullAudioService();
             Analytics = new NullAnalyticsService();
-            Economy = _economyConfig.ToRules();
-            Wallet = new Wallet();
-            Boosters = new BoosterInventory();
 
             if (_debugMode)
                 GameLog.Info(nameof(Bootstrap), $"Services created (save: {(_useFileSave ? Application.persistentDataPath : "off")}).");

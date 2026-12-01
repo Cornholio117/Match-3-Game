@@ -27,6 +27,18 @@ namespace Game.Tests.EditMode.UI
         }
 
         [Test]
+        public void Go_ShopFromLevelSelect_BackReturnsToLevelSelect()
+        {
+            var navigator = new ScreenNavigator(AppScreen.MainMenu);
+            navigator.Go(AppScreen.LevelSelect);
+            navigator.Go(AppScreen.Shop);
+
+            Assert.That(navigator.Current, Is.EqualTo(AppScreen.Shop));
+            Assert.That(navigator.Back(), Is.True);
+            Assert.That(navigator.Current, Is.EqualTo(AppScreen.LevelSelect));
+        }
+
+        [Test]
         public void Back_AfterTwoSteps_WalksBackOneScreenAtATime()
         {
             var navigator = new ScreenNavigator(AppScreen.MainMenu);

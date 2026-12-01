@@ -8,6 +8,7 @@ namespace Game.Core.UI
     {
         event Action<int> LevelClicked;
         event Action BackClicked;
+        event Action ShopClicked;
 
         /// <summary>Shows one level button: its earned stars (0 to 3) and whether the player may play it.</summary>
         void ShowLevel(int levelIndex, int stars, bool unlocked);
@@ -15,8 +16,8 @@ namespace Game.Core.UI
 
     /// <summary>
     /// Keeps the level select screen in step with the player's progress and decides what a tap does: an unlocked level
-    /// starts, a locked one does nothing. The buttons refresh whenever stars change, so a newly unlocked level is
-    /// ready when the player returns to the screen.
+    /// starts, a locked one does nothing, and the Shop button opens the shop. The buttons refresh whenever stars
+    /// change, so a newly unlocked level is ready when the player returns to the screen.
     /// </summary>
     public sealed class LevelSelectPresenter
     {
@@ -40,6 +41,7 @@ namespace Game.Core.UI
             _enabled = true;
             _view.LevelClicked += HandleLevelClicked;
             _view.BackClicked += HandleBackClicked;
+            _view.ShopClicked += HandleShopClicked;
             _player.LevelStarsChanged += HandleStarsChanged;
             RefreshAll();
         }
@@ -52,6 +54,7 @@ namespace Game.Core.UI
             _enabled = false;
             _view.LevelClicked -= HandleLevelClicked;
             _view.BackClicked -= HandleBackClicked;
+            _view.ShopClicked -= HandleShopClicked;
             _player.LevelStarsChanged -= HandleStarsChanged;
         }
 
@@ -78,6 +81,11 @@ namespace Game.Core.UI
         private void HandleBackClicked()
         {
             _flow.GoBack();
+        }
+
+        private void HandleShopClicked()
+        {
+            _flow.OpenShop();
         }
     }
 }
