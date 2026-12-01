@@ -56,3 +56,19 @@ Format:
 **Decision:** `ProgressSaver` saves when a level's stars go up, when the app goes to the background (`OnApplicationPause(true)`) and on `OnApplicationQuit`.
 **Why:** On Android an app is often ended from the task switcher without `OnApplicationQuit`, so the background moment is the one that must save; saving on every star gain protects against crashes. The data is tiny, so saving often costs nothing.
 **Alternatives considered:** Saving only on quit (loses progress on Android task kills).
+
+## D-Eco1 — Every win pays coins, new stars pay a bonus (2026-12-01)
+**Decision:** A win pays a flat reward (5) plus a bonus per star above the best the player had on that level (10 each). A loss pays nothing. The numbers live in `SO_EconomyConfig`, not in code. `RewardCalculator.ForWin(bestStarsBefore, starsEarned)` does the maths.
+**Why:** Paying only for new stars would leave a player who 3-starred everything with no income, and then no way to buy boosters. The flat reward keeps replays useful, and the star bonus rewards progress. Rewarded ads (week 7) can add more later.
+**Known trade-off:** The flat reward means a player who climbs 1, 2, 3 stars over three wins earns 45 coins on that level, an expert who gets 3 stars at once earns 35. The developer weighed this against a per-star-only rule (30 each) and chose to keep the flat reward. If playtests show the gap matters, lower the win reward in `SO_EconomyConfig` (no code change).
+**Alternatives considered:** Coins only for new stars with nothing for replays (a dead end); 10 per star once with a 5 replay reward (equal totals, but the developer preferred the flat win reward).
+
+## D-Eco2 — Coins are paid before the stars are recorded (2026-12-01)
+**Decision:** `LevelEndPresenter` works out the reward from the stars before this win, adds the coins, and only then records the stars and opens the popup.
+**Why:** The reward needs the old best stars, which `RecordResult` overwrites. `ProgressSaver` saves on the star event, so paying first means that save already contains the coins. The popup opens last, so it can show "+N coins".
+**Alternatives considered:** Recording stars first (the reward would see the new stars as already owned and pay no bonus).
+
+## D-Eco3 — Save version 2 adds coins and hammers through a real migration step (2026-12-01)
+**Decision:** `SaveSnapshot` gained `Coins` and `Hammers`; `SaveMigrations.V1ToV2` upgrades old files (both 0), and `SaveMigrations.Create()` is the one migrator the game uses. Negative saved values load as 0.
+**Why:** Existing players' version 1 files must keep their stars. The step is an old save's only path to the new format, so it is never edited once released; a test loads a real version 1 file and checks the result.
+**Alternatives considered:** Treating a missing field as 0 without a version bump (works today, but hides the format change and breaks the "version tells the format" rule).
