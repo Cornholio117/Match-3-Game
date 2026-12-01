@@ -568,7 +568,7 @@ GameObject:
   m_Component:
   - component: {fileID: 92697718}
   - component: {fileID: 92697717}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: LosePopup
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -593,6 +593,7 @@ MonoBehaviour:
   _levelSelectButton: {fileID: 1782488611}
   _nextLevelButton: {fileID: 0}
   _stars: []
+  _coinsLabel: {fileID: 0}
   _earnedColor: {r: 1, g: 0.8, b: 0.15, a: 1}
   _emptyColor: {r: 0.3, g: 0.3, b: 0.35, a: 1}
 --- !u!224 &92697718
@@ -958,7 +959,7 @@ GameObject:
   - component: {fileID: 134060333}
   - component: {fileID: 134060334}
   - component: {fileID: 134060332}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Star1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -979,10 +980,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1784871087}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 100, y: 100}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 210, y: -58.809525}
+  m_SizeDelta: {x: 110, y: 110}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &134060332
 MonoBehaviour:
@@ -1025,7 +1026,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.3, g: 0.3, b: 0.35, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1324,7 +1325,7 @@ GameObject:
   - component: {fileID: 227537818}
   - component: {fileID: 227537820}
   - component: {fileID: 227537819}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Dim
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1399,7 +1400,7 @@ GameObject:
   - component: {fileID: 239413386}
   - component: {fileID: 239413388}
   - component: {fileID: 239413387}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1537,7 +1538,7 @@ GameObject:
   - component: {fileID: 278008790}
   - component: {fileID: 278008789}
   - component: {fileID: 278008788}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Panel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2330,7 +2331,7 @@ GameObject:
   - component: {fileID: 495761139}
   - component: {fileID: 495761141}
   - component: {fileID: 495761140}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2751,7 +2752,7 @@ GameObject:
   - component: {fileID: 594133881}
   - component: {fileID: 594133883}
   - component: {fileID: 594133882}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2819,7 +2820,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -3092,7 +3093,7 @@ GameObject:
   - component: {fileID: 639042788}
   - component: {fileID: 639042790}
   - component: {fileID: 639042787}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: LevelSelectButton
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3114,10 +3115,10 @@ RectTransform:
   - {fileID: 781390893}
   m_Father: {fileID: 678278744}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 100, y: 100}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 380, y: -996.6667}
+  m_SizeDelta: {x: 680, y: 126.666664}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &639042787
 MonoBehaviour:
@@ -3328,7 +3329,7 @@ GameObject:
   - component: {fileID: 655380475}
   - component: {fileID: 655380477}
   - component: {fileID: 655380476}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3467,7 +3468,7 @@ GameObject:
   - component: {fileID: 657239668}
   - component: {fileID: 657239667}
   - component: {fileID: 657239669}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: RetryButton
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3593,8 +3594,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 380, y: -495}
-  m_SizeDelta: {x: 680, y: 140}
+  m_AnchoredPosition: {x: 380, y: -840}
+  m_SizeDelta: {x: 680, y: 126.666664}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &664806854
 GameObject:
@@ -3607,7 +3608,7 @@ GameObject:
   - component: {fileID: 664806855}
   - component: {fileID: 664806857}
   - component: {fileID: 664806856}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Dim
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3779,7 +3780,7 @@ GameObject:
   - component: {fileID: 678278747}
   - component: {fileID: 678278746}
   - component: {fileID: 678278745}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Panel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3801,6 +3802,7 @@ RectTransform:
   - {fileID: 1785780822}
   - {fileID: 1784871087}
   - {fileID: 1550000250}
+  - {fileID: 2100641523}
   - {fileID: 708583897}
   - {fileID: 657239671}
   - {fileID: 639042786}
@@ -4204,13 +4206,13 @@ GameObject:
   - component: {fileID: 708583899}
   - component: {fileID: 708583901}
   - component: {fileID: 708583898}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: NextLevelButton
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &708583897
 RectTransform:
   m_ObjectHideFlags: 0
@@ -4226,10 +4228,10 @@ RectTransform:
   - {fileID: 594133881}
   m_Father: {fileID: 678278744}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 100, y: 100}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 380, y: -683.3333}
+  m_SizeDelta: {x: 680, y: 126.666664}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &708583898
 MonoBehaviour:
@@ -4588,7 +4590,7 @@ GameObject:
   m_Component:
   - component: {fileID: 754628694}
   - component: {fileID: 754628693}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: PausePopup
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4706,7 +4708,7 @@ GameObject:
   - component: {fileID: 781390893}
   - component: {fileID: 781390895}
   - component: {fileID: 781390894}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4754,8 +4756,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Level Select
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 0}
-  m_sharedMaterial: {fileID: 0}
+  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -4774,7 +4776,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -4802,13 +4804,13 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
-  m_ActiveFontFeatures: 00000000
+  m_ActiveFontFeatures: 
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
   m_EmojiFallbackSupport: 1
   m_parseCtrlCharacters: 1
-  m_isOrthographic: 0
+  m_isOrthographic: 1
   m_isCullingEnabled: 0
   m_horizontalMapping: 0
   m_verticalMapping: 0
@@ -4891,7 +4893,7 @@ GameObject:
   - component: {fileID: 790260937}
   - component: {fileID: 790260936}
   - component: {fileID: 790260935}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Title
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -5575,7 +5577,7 @@ GameObject:
   - component: {fileID: 860523294}
   - component: {fileID: 860523295}
   - component: {fileID: 860523293}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: ResultLabel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -6357,7 +6359,7 @@ GameObject:
   - component: {fileID: 942918277}
   - component: {fileID: 942918276}
   - component: {fileID: 942918275}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Panel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -6463,7 +6465,7 @@ GameObject:
   - component: {fileID: 952517009}
   - component: {fileID: 952517008}
   - component: {fileID: 952517010}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: LevelSelectButton
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -6989,7 +6991,7 @@ GameObject:
   - component: {fileID: 1013128198}
   - component: {fileID: 1013128197}
   - component: {fileID: 1013128201}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Popup Canvas
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -8812,7 +8814,7 @@ GameObject:
   - component: {fileID: 1226944699}
   - component: {fileID: 1226944698}
   - component: {fileID: 1226944700}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: ResumeButton
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -9048,7 +9050,7 @@ GameObject:
   - component: {fileID: 1262708568}
   - component: {fileID: 1262708570}
   - component: {fileID: 1262708569}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Dim
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -9122,7 +9124,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1264628178}
   - component: {fileID: 1264628177}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: WinPopup
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -9150,6 +9152,7 @@ MonoBehaviour:
   - {fileID: 134060334}
   - {fileID: 2051062931}
   - {fileID: 2144354840}
+  _coinsLabel: {fileID: 2100641520}
   _earnedColor: {r: 1, g: 0.8, b: 0.15, a: 1}
   _emptyColor: {r: 0.3, g: 0.3, b: 0.35, a: 1}
 --- !u!224 &1264628178
@@ -9848,7 +9851,7 @@ GameObject:
   - component: {fileID: 1495233256}
   - component: {fileID: 1495233255}
   - component: {fileID: 1495233254}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Title
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -10248,7 +10251,7 @@ GameObject:
   - component: {fileID: 1550000252}
   - component: {fileID: 1550000253}
   - component: {fileID: 1550000251}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: ResultLabel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -10271,8 +10274,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 380, y: -310}
-  m_SizeDelta: {x: 680, y: 170}
+  m_AnchoredPosition: {x: 380, y: -403.09525}
+  m_SizeDelta: {x: 680, y: 153.80952}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1550000251
 MonoBehaviour:
@@ -10912,7 +10915,7 @@ GameObject:
   - component: {fileID: 1651861037}
   - component: {fileID: 1651861036}
   - component: {fileID: 1651861038}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: RetryButton
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -11117,7 +11120,7 @@ GameObject:
   - component: {fileID: 1660107107}
   - component: {fileID: 1660107109}
   - component: {fileID: 1660107108}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -11646,7 +11649,7 @@ GameObject:
   - component: {fileID: 1782488612}
   - component: {fileID: 1782488611}
   - component: {fileID: 1782488613}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: LevelSelectButton
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -11786,7 +11789,7 @@ GameObject:
   - component: {fileID: 1784871087}
   - component: {fileID: 1784871089}
   - component: {fileID: 1784871088}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: StarsRow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -11810,10 +11813,10 @@ RectTransform:
   - {fileID: 2144354843}
   m_Father: {fileID: 678278744}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 100, y: 100}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 380, y: -237.38095}
+  m_SizeDelta: {x: 680, y: 117.61905}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1784871088
 MonoBehaviour:
@@ -11873,7 +11876,7 @@ GameObject:
   - component: {fileID: 1785780825}
   - component: {fileID: 1785780824}
   - component: {fileID: 1785780823}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Title
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -11896,8 +11899,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 380, y: -135}
-  m_SizeDelta: {x: 680, y: 120}
+  m_AnchoredPosition: {x: 380, y: -94.28571}
+  m_SizeDelta: {x: 680, y: 108.57143}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1785780823
 MonoBehaviour:
@@ -12921,7 +12924,7 @@ GameObject:
   - component: {fileID: 2051062930}
   - component: {fileID: 2051062931}
   - component: {fileID: 2051062929}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Star2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -12942,10 +12945,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1784871087}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 100, y: 100}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 340, y: -58.809525}
+  m_SizeDelta: {x: 110, y: 110}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2051062929
 MonoBehaviour:
@@ -12988,7 +12991,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.3, g: 0.3, b: 0.35, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -13153,7 +13156,7 @@ GameObject:
   - component: {fileID: 2094203207}
   - component: {fileID: 2094203209}
   - component: {fileID: 2094203208}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -13279,6 +13282,164 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2094203206}
   m_CullTransparentMesh: 1
+--- !u!1 &2100641519
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2100641523}
+  - component: {fileID: 2100641522}
+  - component: {fileID: 2100641520}
+  - component: {fileID: 2100641521}
+  m_Layer: 5
+  m_Name: CoinsLabel
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!114 &2100641520
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2100641519}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: +0 coins
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4283226623
+  m_fontColor: {r: 1, g: 0.85, b: 0.3, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: -1183493901
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 56
+  m_fontSizeBase: 56
+  m_fontWeight: 400
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 0
+  m_fontSizeMax: 0
+  m_fontStyle: 0
+  m_HorizontalAlignment: 2
+  m_VerticalAlignment: 512
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 0
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &2100641521
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2100641519}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 306cc8c2b49d7114eaa3623786fc2126, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
+  m_IgnoreLayout: 0
+  m_MinWidth: -1
+  m_MinHeight: 80
+  m_PreferredWidth: -1
+  m_PreferredHeight: 80
+  m_FlexibleWidth: -1
+  m_FlexibleHeight: -1
+  m_LayoutPriority: 1
+--- !u!222 &2100641522
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2100641519}
+  m_CullTransparentMesh: 1
+--- !u!224 &2100641523
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2100641519}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 678278744}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 380, y: -550}
+  m_SizeDelta: {x: 680, y: 80}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &2100678555
 GameObject:
   m_ObjectHideFlags: 0
@@ -13349,7 +13510,7 @@ GameObject:
   - component: {fileID: 2144354842}
   - component: {fileID: 2144354840}
   - component: {fileID: 2144354841}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Star3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -13369,7 +13530,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.3, g: 0.3, b: 0.35, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -13428,10 +13589,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1784871087}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 100, y: 100}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 470, y: -58.809525}
+  m_SizeDelta: {x: 110, y: 110}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:

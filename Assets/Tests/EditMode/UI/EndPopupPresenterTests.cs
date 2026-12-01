@@ -19,10 +19,12 @@ namespace Game.Tests.EditMode.UI
             public int ShownAmount = -1;
             public int ShownStars = -1;
             public bool ShownCanGoNext;
+            public int ShownCoins = -1;
             public int ShowCalls;
 
-            public void ShowResult(int score, int goalProgress, int goalAmount, int stars, bool canGoNext)
+            public void ShowResult(int score, int goalProgress, int goalAmount, int stars, bool canGoNext, int coinsEarned)
             {
+                ShownCoins = coinsEarned;
                 ShownScore = score;
                 ShownProgress = goalProgress;
                 ShownAmount = goalAmount;
@@ -45,6 +47,11 @@ namespace Game.Tests.EditMode.UI
             {
                 LevelSelectClicked?.Invoke();
             }
+        }
+
+        private sealed class FakeRewards : IRewardSource
+        {
+            public int LastReward { get; set; }
         }
 
         // Remembers whether the popup was already closed at the moment the level flow was asked to move on.
@@ -114,7 +121,7 @@ namespace Game.Tests.EditMode.UI
         {
             var stack = new PopupStack();
             var view = new FakeEndView();
-            new EndPopupPresenter(view, stack, PopupId.Lose, ProgressWithSomeScore(), new FakeFlow(stack, PopupId.Lose)).Enable();
+            new EndPopupPresenter(view, stack, PopupId.Lose, ProgressWithSomeScore(), new FakeRewards(), new FakeFlow(stack, PopupId.Lose)).Enable();
 
             stack.Open(PopupId.Lose);
 
@@ -129,7 +136,7 @@ namespace Game.Tests.EditMode.UI
             var stack = new PopupStack();
             var view = new FakeEndView();
             var flow = new FakeFlow(stack, PopupId.Win) { CanStartNextLevel = true };
-            new EndPopupPresenter(view, stack, PopupId.Win, WonWithThreeStars(), flow).Enable();
+            new EndPopupPresenter(view, stack, PopupId.Win, WonWithThreeStars(), new FakeRewards(), flow).Enable();
 
             stack.Open(PopupId.Win);
 
@@ -143,7 +150,7 @@ namespace Game.Tests.EditMode.UI
             var stack = new PopupStack();
             var view = new FakeEndView();
             var flow = new FakeFlow(stack, PopupId.Win) { CanStartNextLevel = false };
-            new EndPopupPresenter(view, stack, PopupId.Win, WonWithThreeStars(), flow).Enable();
+            new EndPopupPresenter(view, stack, PopupId.Win, WonWithThreeStars(), new FakeRewards(), flow).Enable();
 
             stack.Open(PopupId.Win);
 
@@ -156,7 +163,7 @@ namespace Game.Tests.EditMode.UI
             var stack = new PopupStack();
             var view = new FakeEndView();
             var flow = new FakeFlow(stack, PopupId.Lose) { CanStartNextLevel = true };
-            new EndPopupPresenter(view, stack, PopupId.Lose, ProgressWithSomeScore(), flow).Enable();
+            new EndPopupPresenter(view, stack, PopupId.Lose, ProgressWithSomeScore(), new FakeRewards(), flow).Enable();
 
             stack.Open(PopupId.Lose);
 
@@ -169,7 +176,7 @@ namespace Game.Tests.EditMode.UI
         {
             var stack = new PopupStack();
             var view = new FakeEndView();
-            new EndPopupPresenter(view, stack, PopupId.Lose, ProgressWithSomeScore(), new FakeFlow(stack, PopupId.Lose)).Enable();
+            new EndPopupPresenter(view, stack, PopupId.Lose, ProgressWithSomeScore(), new FakeRewards(), new FakeFlow(stack, PopupId.Lose)).Enable();
 
             stack.Open(PopupId.Pause);
 
@@ -182,7 +189,7 @@ namespace Game.Tests.EditMode.UI
             var stack = new PopupStack();
             var view = new FakeEndView();
             var flow = new FakeFlow(stack, PopupId.Win);
-            new EndPopupPresenter(view, stack, PopupId.Win, WonWithThreeStars(), flow).Enable();
+            new EndPopupPresenter(view, stack, PopupId.Win, WonWithThreeStars(), new FakeRewards(), flow).Enable();
             stack.Open(PopupId.Win);
 
             view.PressRetry();
@@ -198,7 +205,7 @@ namespace Game.Tests.EditMode.UI
             var stack = new PopupStack();
             var view = new FakeEndView();
             var flow = new FakeFlow(stack, PopupId.Win) { CanStartNextLevel = true };
-            new EndPopupPresenter(view, stack, PopupId.Win, WonWithThreeStars(), flow).Enable();
+            new EndPopupPresenter(view, stack, PopupId.Win, WonWithThreeStars(), new FakeRewards(), flow).Enable();
             stack.Open(PopupId.Win);
 
             view.PressNextLevel();
@@ -215,7 +222,7 @@ namespace Game.Tests.EditMode.UI
             var stack = new PopupStack();
             var view = new FakeEndView();
             var flow = new FakeFlow(stack, popup);
-            new EndPopupPresenter(view, stack, popup, WonWithThreeStars(), flow).Enable();
+            new EndPopupPresenter(view, stack, popup, WonWithThreeStars(), new FakeRewards(), flow).Enable();
             stack.Open(popup);
 
             view.PressLevelSelect();
@@ -231,7 +238,7 @@ namespace Game.Tests.EditMode.UI
             var stack = new PopupStack();
             var view = new FakeEndView();
             var flow = new FakeFlow(stack, PopupId.Win) { CanStartNextLevel = false };
-            new EndPopupPresenter(view, stack, PopupId.Win, WonWithThreeStars(), flow).Enable();
+            new EndPopupPresenter(view, stack, PopupId.Win, WonWithThreeStars(), new FakeRewards(), flow).Enable();
             stack.Open(PopupId.Win);
 
             view.PressNextLevel();
@@ -246,7 +253,7 @@ namespace Game.Tests.EditMode.UI
             var stack = new PopupStack();
             var view = new FakeEndView();
             var flow = new FakeFlow(stack, PopupId.Win) { CanStartNextLevel = true };
-            var presenter = new EndPopupPresenter(view, stack, PopupId.Win, WonWithThreeStars(), flow);
+            var presenter = new EndPopupPresenter(view, stack, PopupId.Win, WonWithThreeStars(), new FakeRewards(), flow);
             presenter.Enable();
             presenter.Disable();
 
@@ -260,6 +267,31 @@ namespace Game.Tests.EditMode.UI
         }
 
         [Test]
+        public void Opened_WinPopup_ShowsTheCoinsTheLevelPaid()
+        {
+            var stack = new PopupStack();
+            var view = new FakeEndView();
+            var rewards = new FakeRewards { LastReward = 15 };
+            new EndPopupPresenter(view, stack, PopupId.Win, WonWithThreeStars(), rewards, new FakeFlow(stack, PopupId.Win)).Enable();
+
+            stack.Open(PopupId.Win);
+
+            Assert.That(view.ShownCoins, Is.EqualTo(15));
+        }
+
+        [Test]
+        public void Opened_LosePopupWithNoReward_ShowsZeroCoins()
+        {
+            var stack = new PopupStack();
+            var view = new FakeEndView();
+            new EndPopupPresenter(view, stack, PopupId.Lose, ProgressWithSomeScore(), new FakeRewards(), new FakeFlow(stack, PopupId.Lose)).Enable();
+
+            stack.Open(PopupId.Lose);
+
+            Assert.That(view.ShownCoins, Is.EqualTo(0));
+        }
+
+        [Test]
         public void Constructor_InvalidArguments_Throw()
         {
             var stack = new PopupStack();
@@ -267,11 +299,12 @@ namespace Game.Tests.EditMode.UI
             var progress = ProgressWithSomeScore();
             var flow = new FakeFlow(stack, PopupId.Win);
 
-            Assert.Throws<ArgumentNullException>(() => new EndPopupPresenter(null, stack, PopupId.Win, progress, flow));
-            Assert.Throws<ArgumentNullException>(() => new EndPopupPresenter(view, null, PopupId.Win, progress, flow));
-            Assert.Throws<ArgumentNullException>(() => new EndPopupPresenter(view, stack, PopupId.Win, null, flow));
-            Assert.Throws<ArgumentNullException>(() => new EndPopupPresenter(view, stack, PopupId.Win, progress, null));
-            Assert.Throws<ArgumentException>(() => new EndPopupPresenter(view, stack, PopupId.None, progress, flow));
+            Assert.Throws<ArgumentNullException>(() => new EndPopupPresenter(null, stack, PopupId.Win, progress, new FakeRewards(), flow));
+            Assert.Throws<ArgumentNullException>(() => new EndPopupPresenter(view, null, PopupId.Win, progress, new FakeRewards(), flow));
+            Assert.Throws<ArgumentNullException>(() => new EndPopupPresenter(view, stack, PopupId.Win, null, new FakeRewards(), flow));
+            Assert.Throws<ArgumentNullException>(() => new EndPopupPresenter(view, stack, PopupId.Win, progress, new FakeRewards(), null));
+            Assert.Throws<ArgumentNullException>(() => new EndPopupPresenter(view, stack, PopupId.Win, progress, null, flow));
+            Assert.Throws<ArgumentException>(() => new EndPopupPresenter(view, stack, PopupId.None, progress, new FakeRewards(), flow));
         }
     }
 }

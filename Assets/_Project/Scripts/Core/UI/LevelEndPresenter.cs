@@ -4,11 +4,18 @@ using Game.Core.Level;
 
 namespace Game.Core.UI
 {
+    /// <summary>Tells a popup how many coins the level that just ended paid.</summary>
+    public interface IRewardSource
+    {
+        /// <summary>The coins paid for the level just won; 0 after a loss.</summary>
+        int LastReward { get; }
+    }
+
     /// <summary>
     /// Handles the end of a level: it pays the coins, records the stars the player earned, then opens the win or lose
     /// popup. Both are done first, so the popup already sees the new stars, the unlocked next level and the reward.
     /// </summary>
-    public sealed class LevelEndPresenter
+    public sealed class LevelEndPresenter : IRewardSource
     {
         private readonly LevelProgress _progress;
         private readonly PopupStack _stack;

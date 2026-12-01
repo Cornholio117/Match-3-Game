@@ -133,8 +133,8 @@ namespace Game.Runtime.Level
             _progress = new LevelProgress(level.GoalType, level.GoalAmount, level.GoalColor, level.Moves, new ScoreRules());
             _hudPresenter = new HudPresenter(_progress, _hud);
             _levelEndPresenter = new LevelEndPresenter(_progress, stack, Player, _bootstrap.Wallet, new RewardCalculator(_bootstrap.Economy), _levelIndex);
-            _winPresenter = new EndPopupPresenter(_winPopup, stack, PopupId.Win, _progress, this);
-            _losePresenter = new EndPopupPresenter(_losePopup, stack, PopupId.Lose, _progress, this);
+            _winPresenter = new EndPopupPresenter(_winPopup, stack, PopupId.Win, _progress, _levelEndPresenter, this);
+            _losePresenter = new EndPopupPresenter(_losePopup, stack, PopupId.Lose, _progress, _levelEndPresenter, this);
         }
 
         private void EnablePresenters()
