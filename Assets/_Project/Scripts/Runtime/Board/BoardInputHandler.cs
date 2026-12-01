@@ -8,8 +8,8 @@ using Touch = UnityEngine.InputSystem.EnhancedTouch.Touch;
 namespace Game.Runtime.Board
 {
     /// <summary>
-    /// Reads finger swipes on the board and turns each into "swap this cell with its neighbour". It only reports the
-    /// request; whether the swap is allowed is the game's decision. In the Editor the mouse acts as a finger.
+    /// Reads finger swipes on the board and turns each into "swap this cell with its neighbour", and reports taps on a
+    /// cell. It only reports the request; whether the swap is allowed is the game's decision. In the Editor the mouse acts as a finger.
     /// </summary>
     public sealed class BoardInputHandler : MonoBehaviour
     {
@@ -33,6 +33,9 @@ namespace Game.Runtime.Board
         private Vector2 _startWorld;
 
         public event Action<GridPosition, GridPosition> SwapRequested;
+
+        /// <summary>Raised when a finger lifts on a cell without having swiped (a tap). Used by the hammer.</summary>
+        public event Action<GridPosition> CellTapped;
 
         private void Awake()
         {
@@ -111,8 +114,15 @@ namespace Game.Runtime.Board
             if (finger.index != _activeFinger)
                 return;
 
+            // _hasStart is still true only when the finger never made a swipe (or left the board): that is a tap.
+            var isTap = _hasStart && (_popups == null || !_popups.IsAnyOpen);
+            var cell = _startCell;
+
             _activeFinger = -1;
             _hasStart = false;
+
+            if (isTap)
+                CellTapped?.Invoke(cell);
         }
 
         // The board lies on the z = 0 plane; for an orthographic camera this maps a screen point onto it.

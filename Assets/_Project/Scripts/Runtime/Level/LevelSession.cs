@@ -28,6 +28,9 @@ namespace Game.Runtime.Level
         [SerializeField] private EndPopupView _winPopup;
         [SerializeField] private EndPopupView _losePopup;
 
+        [Tooltip("The hammer button on the HUD.")]
+        [SerializeField] private HammerButtonView _hammerButton;
+
         [Header("Levels")]
         [SerializeField] private LevelCatalog _catalog;
 
@@ -42,6 +45,8 @@ namespace Game.Runtime.Level
         private LevelEndPresenter _levelEndPresenter;
         private EndPopupPresenter _winPresenter;
         private EndPopupPresenter _losePresenter;
+        private HammerBooster _hammer;
+        private HammerPresenter _hammerPresenter;
 
         /// <summary>Raised when a popup button asks to leave the level for the level select screen.</summary>
         public event Action LevelSelectRequested;
@@ -63,7 +68,7 @@ namespace Game.Runtime.Level
 
         private void Awake()
         {
-            if (_bootstrap == null || _board == null || _hud == null || _popups == null || _pausePopup == null || _winPopup == null || _losePopup == null
+            if (_bootstrap == null || _board == null || _hud == null || _popups == null || _pausePopup == null || _winPopup == null || _losePopup == null || _hammerButton == null
                 || _catalog == null || _catalog.Count == 0)
             {
                 GameLog.Error(nameof(LevelSession), $"Missing board, HUD, popup or level catalog reference on {name}");
@@ -77,12 +82,14 @@ namespace Game.Runtime.Level
         private void OnEnable()
         {
             _board.TurnPlayed += HandleTurnPlayed;
+            _board.HammerPlayed += HandleHammerPlayed;
             _pausePresenter.Enable();
         }
 
         private void OnDisable()
         {
             _board.TurnPlayed -= HandleTurnPlayed;
+            _board.HammerPlayed -= HandleHammerPlayed;
             _pausePresenter.Disable();
             DisablePresenters();
         }
@@ -134,6 +141,8 @@ namespace Game.Runtime.Level
             _hudPresenter = new HudPresenter(_progress, _hud);
             _levelEndPresenter = new LevelEndPresenter(_progress, stack, Player, _bootstrap.Wallet, new RewardCalculator(_bootstrap.Economy), _levelIndex);
             _winPresenter = new EndPopupPresenter(_winPopup, stack, PopupId.Win, _progress, _levelEndPresenter, this);
+            _hammer = new HammerBooster(_bootstrap.Boosters, _progress, _bootstrap.Economy.HammersPerLevel);
+            _hammerPresenter = new HammerPresenter(_hammer, _bootstrap.Boosters, _hammerButton);
             _losePresenter = new EndPopupPresenter(_losePopup, stack, PopupId.Lose, _progress, _levelEndPresenter, this);
         }
 
@@ -143,6 +152,9 @@ namespace Game.Runtime.Level
             _levelEndPresenter.Enable();
             _winPresenter.Enable();
             _losePresenter.Enable();
+            _hammer.Changed += HandleHammerChanged;
+            _hammer.Enable();
+            _hammerPresenter.Enable();
             _progress.StateChanged += HandleStateChanged;
         }
 
@@ -153,6 +165,10 @@ namespace Game.Runtime.Level
                 return;
 
             _progress.StateChanged -= HandleStateChanged;
+            _hammerPresenter.Disable();
+            _hammer.Disable();
+            _hammer.Changed -= HandleHammerChanged;
+            _board.SetHammerArmed(false);
             _losePresenter.Disable();
             _winPresenter.Disable();
             _levelEndPresenter.Disable();
@@ -168,6 +184,26 @@ namespace Game.Runtime.Level
 
             if (_debugMode)
                 GameLog.Info(nameof(LevelSession), $"score {_progress.Score}, moves {_progress.Moves.Remaining}, goal {_progress.GoalProgress}/{_progress.GoalAmount}");
+        }
+
+        // The board only needs to know whether a tap means "hammer this gem" or nothing.
+        private void HandleHammerChanged()
+        {
+            _board.SetHammerArmed(_hammer.Armed);
+        }
+
+        // The hammer is spent first, then the turn is counted without using a move. Counting always happens, because
+        // the board has already changed and the score must follow it.
+        private void HandleHammerPlayed(List<BoardStep> steps)
+        {
+            if (_progress == null)
+                return;
+
+            _hammer.TryUse();
+            _progress.ApplyTurn(steps, usesMove: false);
+
+            if (_debugMode)
+                GameLog.Info(nameof(LevelSession), $"hammer used, score {_progress.Score}, hammers left {_bootstrap.Boosters.Hammers}");
         }
 
         private void HandleStateChanged(LevelState state)

@@ -32,6 +32,7 @@ namespace Game.Runtime.Board
         private LevelConfig _level;
         private bool _isBusy;
         private bool _inputEnabled = true;
+        private bool _hammerArmed;
 
         /// <summary>
         /// Switches swipes on or off. The app turns them off while a menu is showing, because the board is hidden
@@ -42,6 +43,15 @@ namespace Game.Runtime.Board
             _inputEnabled = enabled;
         }
 
+        /// <summary>
+        /// Arms or disarms the hammer. While it is armed a tap on a gem plays a hammer turn, and swipes are ignored so a
+        /// slip of the finger cannot play a move by mistake.
+        /// </summary>
+        public void SetHammerArmed(bool armed)
+        {
+            _hammerArmed = armed;
+        }
+
         /// <summary>The level being played; null until StartLevel has been called.</summary>
         public LevelConfig Level => _level;
 
@@ -50,6 +60,9 @@ namespace Game.Runtime.Board
         /// the next turn, so listeners must use it during the call and not keep it.
         /// </summary>
         public event Action<List<BoardStep>> TurnPlayed;
+
+        /// <summary>Raised after a hammer turn has finished animating, with its steps (same reuse rule as TurnPlayed).</summary>
+        public event Action<List<BoardStep>> HammerPlayed;
 
         private void Awake()
         {
@@ -90,16 +103,18 @@ namespace Game.Runtime.Board
         private void OnEnable()
         {
             _input.SwapRequested += HandleSwapRequested;
+            _input.CellTapped += HandleCellTapped;
         }
 
         private void OnDisable()
         {
             _input.SwapRequested -= HandleSwapRequested;
+            _input.CellTapped -= HandleCellTapped;
         }
 
         private void HandleSwapRequested(GridPosition a, GridPosition b)
         {
-            if (!_inputEnabled || _isBusy || _game == null)
+            if (!_inputEnabled || _isBusy || _game == null || _hammerArmed)
                 return;
 
             // A swipe off the edge of the board has no neighbour to swap with.
@@ -107,6 +122,46 @@ namespace Game.Runtime.Board
                 return;
 
             _ = ResolveSwapAsync(a, b);
+        }
+
+        private void HandleCellTapped(GridPosition cell)
+        {
+            if (!_hammerArmed || !_inputEnabled || _isBusy || _game == null)
+                return;
+
+            if (!cell.IsInside(_level.Width, _level.Height))
+                return;
+
+            _ = ResolveHammerAsync(cell);
+        }
+
+        private async Awaitable ResolveHammerAsync(GridPosition cell)
+        {
+            _isBusy = true;
+
+            try
+            {
+                if (_game.TryHammer(cell, _steps, out var turn))
+                {
+                    await _boardView.PlayStepsAsync(_steps);
+                    HammerPlayed?.Invoke(_steps);
+
+                    if (_debugMode)
+                        GameLog.Info(nameof(BoardController), $"hammer at {cell}: cascades {turn.Cascades}, cleared {turn.CellsCleared}");
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                // The scene is being torn down mid-animation; nothing to do.
+            }
+            catch (Exception exception)
+            {
+                GameLog.Error(nameof(BoardController), exception.ToString());
+            }
+            finally
+            {
+                _isBusy = false;
+            }
         }
 
         private async Awaitable ResolveSwapAsync(GridPosition a, GridPosition b)

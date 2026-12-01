@@ -34,6 +34,51 @@ namespace Game.Tests.EditMode.Level
         }
 
         [Test]
+        public void ApplyTurn_NoMoveTurn_ScoresButKeepsTheMoves()
+        {
+            var progress = ScoreLevel(1000, 5);
+
+            progress.ApplyTurn(Turn(PieceColor.Green, 5), usesMove: false);
+
+            Assert.That(progress.Score, Is.GreaterThan(0));
+            Assert.That(progress.Moves.Remaining, Is.EqualTo(5));
+            Assert.That(progress.State, Is.EqualTo(LevelState.InProgress));
+        }
+
+        [Test]
+        public void ApplyTurn_NoMoveTurnReachesTheGoal_WinsWithAllMovesLeft()
+        {
+            var progress = ScoreLevel(30, 5);
+
+            progress.ApplyTurn(Turn(PieceColor.Green, 3), usesMove: false);
+
+            Assert.That(progress.State, Is.EqualTo(LevelState.Won));
+            Assert.That(progress.Moves.Remaining, Is.EqualTo(5));
+        }
+
+        [Test]
+        public void ApplyTurn_NoMoveTurnOnTheLastMove_DoesNotLoseTheLevel()
+        {
+            var progress = ScoreLevel(1000, 2);
+            progress.ApplyTurn(Turn(PieceColor.Green, 3));
+
+            progress.ApplyTurn(Turn(PieceColor.Green, 3), usesMove: false);
+
+            Assert.That(progress.Moves.Remaining, Is.EqualTo(1));
+            Assert.That(progress.State, Is.EqualTo(LevelState.InProgress));
+        }
+
+        [Test]
+        public void ApplyTurn_NoMoveTurnCollectsGems_CountsThemForACollectGoal()
+        {
+            var progress = CollectLevel(PieceColor.Red, 10, 5);
+
+            progress.ApplyTurn(Turn(PieceColor.Red, 4), usesMove: false);
+
+            Assert.That(progress.Collected, Is.EqualTo(4));
+        }
+
+        [Test]
         public void ApplyTurn_AnyTurn_UsesOneMove()
         {
             var progress = ScoreLevel(1000, 5);

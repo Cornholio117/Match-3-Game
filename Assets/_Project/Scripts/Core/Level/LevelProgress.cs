@@ -52,18 +52,20 @@ namespace Game.Core.Level
         }
 
         /// <summary>
-        /// Counts one accepted swap: uses a move, adds the score and the collected gems, then checks the result. The
+        /// Counts one accepted turn: uses a move (unless usesMove is false), adds the score and the collected gems, then checks the result. The
         /// whole turn, cascades included, is counted before the check, and reaching the goal on the last move wins.
-        /// Turns after the level has ended are ignored.
+        /// A turn that costs no move (the hammer) still scores, and the level is lost only when the moves are used up,
+        /// so it can never end the level by itself. Turns after the level has ended are ignored.
         /// </summary>
-        public void ApplyTurn(List<BoardStep> steps)
+        public void ApplyTurn(List<BoardStep> steps, bool usesMove = true)
         {
             if (State != LevelState.InProgress)
                 return;
 
             var progressBefore = GoalProgress;
 
-            Moves.Consume();
+            if (usesMove)
+                Moves.Consume();
 
             var points = _rules.Calculate(steps);
             if (points > 0)
@@ -80,7 +82,7 @@ namespace Game.Core.Level
 
             if (GoalProgress >= GoalAmount)
                 SetState(LevelState.Won);
-            else if (Moves.Remaining == 0)
+            else if (usesMove && Moves.Remaining == 0)
                 SetState(LevelState.Lost);
         }
 

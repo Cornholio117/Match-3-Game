@@ -23,6 +23,7 @@ namespace Game.Core.Board
         private readonly IRandom _random;
         private readonly int _colorCount;
         private readonly TurnResolver _resolver;
+        private readonly List<GridPosition> _hammerCells = new List<GridPosition>(5);
 
         public BoardModel Board { get; }
 
@@ -60,6 +61,30 @@ namespace Game.Core.Board
             var board = new BoardModel(width, height);
             board.Fill(random, colorCount);
             return new BoardGame(board, colorCount, random, maxCascades, shockwaveRadius);
+        }
+
+        /// <summary>
+        /// Uses the hammer on a cell: that cell and its four neighbours (those that are on the board) are cleared, then
+        /// the board falls, refills and cascades like after any turn. Returns false, and leaves the board untouched, when
+        /// the cell is off the board. Special gems among the cleared cells fire.
+        /// </summary>
+        public bool TryHammer(GridPosition center, List<BoardStep> steps, out TurnResult turn)
+        {
+            steps.Clear();
+            turn = default;
+
+            if (!center.IsInside(Board.Width, Board.Height))
+                return false;
+
+            _hammerCells.Clear();
+            _hammerCells.Add(center);
+            _hammerCells.Add(new GridPosition(center.X - 1, center.Y));
+            _hammerCells.Add(new GridPosition(center.X + 1, center.Y));
+            _hammerCells.Add(new GridPosition(center.X, center.Y - 1));
+            _hammerCells.Add(new GridPosition(center.X, center.Y + 1));
+
+            turn = _resolver.Resolve(Board, _random, _colorCount, steps, forcedCells: _hammerCells);
+            return true;
         }
 
         /// <summary>

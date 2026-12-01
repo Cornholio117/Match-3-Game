@@ -18,9 +18,12 @@ namespace Game.Runtime.Economy
         [Tooltip("Coins one hammer costs.")]
         [SerializeField, Min(1)] private int _hammerPrice = 50;
 
+        [Tooltip("How many hammers the player may use in one level.")]
+        [SerializeField, Min(0)] private int _hammersPerLevel = 1;
+
         public EconomyRules ToRules()
         {
-            return new EconomyRules(_winReward, _newStarReward, _hammerPrice);
+            return new EconomyRules(_winReward, _newStarReward, _hammerPrice, _hammersPerLevel);
         }
     }
 }

@@ -14,7 +14,10 @@ namespace Game.Core.Economy
         /// <summary>Coins one hammer costs in the shop.</summary>
         public int HammerPrice { get; }
 
-        public EconomyRules(int winReward, int newStarReward, int hammerPrice)
+        /// <summary>How many hammers the player may use in one level.</summary>
+        public int HammersPerLevel { get; }
+
+        public EconomyRules(int winReward, int newStarReward, int hammerPrice, int hammersPerLevel = 1)
         {
             if (winReward < 0)
                 throw new ArgumentOutOfRangeException(nameof(winReward));
@@ -22,10 +25,13 @@ namespace Game.Core.Economy
                 throw new ArgumentOutOfRangeException(nameof(newStarReward));
             if (hammerPrice <= 0)
                 throw new ArgumentOutOfRangeException(nameof(hammerPrice));
+            if (hammersPerLevel < 0)
+                throw new ArgumentOutOfRangeException(nameof(hammersPerLevel));
 
             WinReward = winReward;
             NewStarReward = newStarReward;
             HammerPrice = hammerPrice;
+            HammersPerLevel = hammersPerLevel;
         }
     }
 }

@@ -73,7 +73,9 @@ namespace Game.Core.Board
         /// Resolves everything on the board, appending what happened to steps. swapFirst and swapSecond are the cells
         /// the player just swapped: in the first wave a new special gem appears on one of them. When combo is true
         /// the swap joined two special gems: both are used up and the first wave also clears the row and column
-        /// through swapSecond, the cell the player moved to. The limit stops a pathological refill from looping forever.
+        /// through swapSecond, the cell the player moved to. forcedCells (the hammer) are cleared in the first wave
+        /// even though they form no match; special gems among them fire. The limit stops a pathological refill from
+        /// looping forever.
         /// </summary>
         public TurnResult Resolve(
             BoardModel board,
@@ -82,7 +84,8 @@ namespace Game.Core.Board
             List<BoardStep> steps,
             GridPosition? swapFirst = null,
             GridPosition? swapSecond = null,
-            bool combo = false)
+            bool combo = false,
+            IReadOnlyList<GridPosition> forcedCells = null)
         {
             var cascades = 0;
             var cleared = 0;
@@ -98,7 +101,9 @@ namespace Game.Core.Board
                 var second = cascades == 0 ? swapSecond : null;
                 var isComboWave = combo && first.HasValue && second.HasValue;
 
-                if (_matches.Count == 0 && !isComboWave)
+                var forced = cascades == 0 && forcedCells != null && forcedCells.Count > 0;
+
+                if (_matches.Count == 0 && !isComboWave && !forced)
                     return new TurnResult(cascades, cleared, false, created, fired);
 
                 if (cascades >= _maxCascades)
@@ -106,6 +111,9 @@ namespace Game.Core.Board
 
                 PlanCreations(board, first, second);
                 CollectMatchedCells();
+                if (forced)
+                    AddForcedCells(board, forcedCells);
+
                 fired += FireSpecials(board, isComboWave ? first : null, isComboWave ? second : null);
                 cleared += ClearCells(board, steps);
                 created += ApplyCreations(board, steps);
@@ -308,6 +316,16 @@ namespace Game.Core.Board
                     if (!_protected.Contains(cell))
                         _cells.Add(cell);
                 }
+            }
+        }
+
+        private void AddForcedCells(BoardModel board, IReadOnlyList<GridPosition> forcedCells)
+        {
+            for (var i = 0; i < forcedCells.Count; i++)
+            {
+                var cell = forcedCells[i];
+                if (cell.IsInside(board.Width, board.Height) && board.GetPiece(cell) != PieceColor.None)
+                    _cells.Add(cell);
             }
         }
 
