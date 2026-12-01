@@ -1,4 +1,5 @@
 using System;
+using Game.Core.Economy;
 using Game.Core.Level;
 using Game.Core.Save;
 using Game.Runtime.Save;
@@ -27,10 +28,10 @@ namespace Game.Tests.EditMode.Save
             var original = new PlayerProgress(5);
             original.RecordResult(0, 3);
             original.RecordResult(1, 1);
-            NewStore(save).Save(original);
+            NewStore(save).Save(original, new Wallet(), new BoosterInventory());
             var loaded = new PlayerProgress(5);
 
-            var result = NewStore(save).Load(loaded);
+            var result = NewStore(save).Load(loaded, new Wallet(), new BoosterInventory());
 
             Assert.That(result, Is.EqualTo(LoadResult.Loaded));
             Assert.That(loaded.ToArray(), Is.EqualTo(new[] { 3, 1, 0, 0, 0 }));
@@ -44,9 +45,9 @@ namespace Game.Tests.EditMode.Save
             var progress = new PlayerProgress(3);
             progress.RecordResult(0, 2);
 
-            NewStore(save).Save(progress);
+            NewStore(save).Save(progress, new Wallet(), new BoosterInventory());
 
-            Assert.That(save.Get(Key), Is.EqualTo(JsonWithVersion(1, "[2,0,0]")));
+            Assert.That(save.Get(Key), Is.EqualTo("{\"_version\":1,\"_levelStars\":[2,0,0],\"_coins\":0,\"_hammers\":0}"));
         }
 
         [Test]
@@ -54,7 +55,7 @@ namespace Game.Tests.EditMode.Save
         {
             var progress = new PlayerProgress(5);
 
-            var result = NewStore(new InMemorySaveService()).Load(progress);
+            var result = NewStore(new InMemorySaveService()).Load(progress, new Wallet(), new BoosterInventory());
 
             Assert.That(result, Is.EqualTo(LoadResult.NoSave));
             Assert.That(progress.TotalStars, Is.EqualTo(0));
@@ -72,7 +73,7 @@ namespace Game.Tests.EditMode.Save
             save.Save(Key + ".keep", "other data");
             var progress = new PlayerProgress(5);
 
-            var result = NewStore(save).Load(progress);
+            var result = NewStore(save).Load(progress, new Wallet(), new BoosterInventory());
 
             Assert.That(result, Is.EqualTo(LoadResult.Corrupt));
             Assert.That(progress.TotalStars, Is.EqualTo(0));
@@ -85,7 +86,7 @@ namespace Game.Tests.EditMode.Save
             var save = new InMemorySaveService();
             save.Save(Key, "");
 
-            var result = NewStore(save).Load(new PlayerProgress(5));
+            var result = NewStore(save).Load(new PlayerProgress(5), new Wallet(), new BoosterInventory());
 
             Assert.That(result, Is.EqualTo(LoadResult.Corrupt));
         }
@@ -98,7 +99,7 @@ namespace Game.Tests.EditMode.Save
             save.Save(Key, newer);
             var progress = new PlayerProgress(5);
 
-            var result = NewStore(save).Load(progress);
+            var result = NewStore(save).Load(progress, new Wallet(), new BoosterInventory());
 
             Assert.That(result, Is.EqualTo(LoadResult.NewerVersion));
             Assert.That(progress.TotalStars, Is.EqualTo(0));
@@ -120,7 +121,7 @@ namespace Game.Tests.EditMode.Save
             });
             var progress = new PlayerProgress(3);
 
-            var result = NewStore(save, addOneStar).Load(progress);
+            var result = NewStore(save, addOneStar).Load(progress, new Wallet(), new BoosterInventory());
 
             Assert.That(result, Is.EqualTo(LoadResult.Loaded));
             Assert.That(progress.ToArray(), Is.EqualTo(new[] { 2, 1, 1 }));
@@ -133,7 +134,7 @@ namespace Game.Tests.EditMode.Save
             save.Save(Key, JsonWithVersion(1, "[3,2]"));
             var progress = new PlayerProgress(5);
 
-            NewStore(save).Load(progress);
+            NewStore(save).Load(progress, new Wallet(), new BoosterInventory());
 
             Assert.That(progress.ToArray(), Is.EqualTo(new[] { 3, 2, 0, 0, 0 }));
         }
@@ -145,7 +146,7 @@ namespace Game.Tests.EditMode.Save
             save.Save(Key, JsonWithVersion(1, "[1,1,1,1,1,3,3]"));
             var progress = new PlayerProgress(5);
 
-            Assert.DoesNotThrow(() => NewStore(save).Load(progress));
+            Assert.DoesNotThrow(() => NewStore(save).Load(progress, new Wallet(), new BoosterInventory()));
             Assert.That(progress.TotalStars, Is.EqualTo(5));
         }
 
@@ -156,7 +157,7 @@ namespace Game.Tests.EditMode.Save
             save.Save(Key, JsonWithVersion(1, "[9,-2,3]"));
             var progress = new PlayerProgress(3);
 
-            NewStore(save).Load(progress);
+            NewStore(save).Load(progress, new Wallet(), new BoosterInventory());
 
             Assert.That(progress.ToArray(), Is.EqualTo(new[] { 3, 0, 3 }));
         }

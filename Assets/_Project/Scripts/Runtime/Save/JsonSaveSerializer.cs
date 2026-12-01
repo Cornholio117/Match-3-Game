@@ -9,7 +9,7 @@ namespace Game.Runtime.Save
     {
         public string ToJson(SaveSnapshot snapshot)
         {
-            return JsonUtility.ToJson(new SaveDataDto(snapshot.Version, snapshot.LevelStars));
+            return JsonUtility.ToJson(new SaveDataDto(snapshot.Version, snapshot.LevelStars, snapshot.Coins, snapshot.Hammers));
         }
 
         public bool TryFromJson(string json, out SaveSnapshot snapshot)
@@ -33,7 +33,7 @@ namespace Game.Runtime.Save
             if (dto == null || dto.LevelStars == null)
                 return false;
 
-            snapshot = new SaveSnapshot(dto.Version, dto.LevelStars);
+            snapshot = new SaveSnapshot(dto.Version, dto.LevelStars, dto.Coins, dto.Hammers);
             return true;
         }
     }

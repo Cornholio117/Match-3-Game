@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Game.Core.Board;
+using Game.Core.Economy;
 using Game.Core.Level;
 using Game.Core.UI;
 using Game.Runtime.Board;
@@ -19,6 +20,7 @@ namespace Game.Runtime.Level
     public sealed class LevelSession : MonoBehaviour, ILevelFlow
     {
         [Header("References")]
+        [SerializeField] private Bootstrap _bootstrap;
         [SerializeField] private BoardController _board;
         [SerializeField] private HudView _hud;
         [SerializeField] private PopupManager _popups;
@@ -61,7 +63,7 @@ namespace Game.Runtime.Level
 
         private void Awake()
         {
-            if (_board == null || _hud == null || _popups == null || _pausePopup == null || _winPopup == null || _losePopup == null
+            if (_bootstrap == null || _board == null || _hud == null || _popups == null || _pausePopup == null || _winPopup == null || _losePopup == null
                 || _catalog == null || _catalog.Count == 0)
             {
                 GameLog.Error(nameof(LevelSession), $"Missing board, HUD, popup or level catalog reference on {name}");
@@ -130,7 +132,7 @@ namespace Game.Runtime.Level
 
             _progress = new LevelProgress(level.GoalType, level.GoalAmount, level.GoalColor, level.Moves, new ScoreRules());
             _hudPresenter = new HudPresenter(_progress, _hud);
-            _levelEndPresenter = new LevelEndPresenter(_progress, stack, Player, _levelIndex);
+            _levelEndPresenter = new LevelEndPresenter(_progress, stack, Player, _bootstrap.Wallet, new RewardCalculator(_bootstrap.Economy), _levelIndex);
             _winPresenter = new EndPopupPresenter(_winPopup, stack, PopupId.Win, _progress, this);
             _losePresenter = new EndPopupPresenter(_losePopup, stack, PopupId.Lose, _progress, this);
         }

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Game.Core.Board;
+using Game.Core.Economy;
 using Game.Core.Level;
 using Game.Core.UI;
 using NUnit.Framework;
@@ -23,9 +24,11 @@ namespace Game.Tests.EditMode.UI
             return new LevelProgress(LevelGoalType.Score, goal, PieceColor.None, moves, new ScoreRules());
         }
 
-        private static LevelEndPresenter Presenter(LevelProgress progress, PopupStack stack, PlayerProgress player = null, int levelIndex = 0)
+        private static readonly EconomyRules Rules = new EconomyRules(winReward: 5, newStarReward: 10, hammerPrice: 50);
+
+        private static LevelEndPresenter Presenter(LevelProgress progress, PopupStack stack, PlayerProgress player = null, int levelIndex = 0, Wallet wallet = null)
         {
-            return new LevelEndPresenter(progress, stack, player ?? new PlayerProgress(5), levelIndex);
+            return new LevelEndPresenter(progress, stack, player ?? new PlayerProgress(5), wallet ?? new Wallet(), new RewardCalculator(Rules), levelIndex);
         }
 
         [Test]
@@ -123,11 +126,75 @@ namespace Game.Tests.EditMode.UI
         }
 
         [Test]
+        public void StateChanged_FirstWin_PaysTheWinRewardPlusTheNewStarBonus()
+        {
+            // 1 star on a new level: 5 for the win + 10 for the one new star.
+            var progress = Level(30, 5);
+            var wallet = new Wallet();
+            var presenter = Presenter(progress, new PopupStack(), wallet: wallet);
+            presenter.Enable();
+
+            progress.ApplyTurn(ThreeGreenClears());
+
+            Assert.That(wallet.Coins, Is.EqualTo(15));
+            Assert.That(presenter.LastReward, Is.EqualTo(15));
+        }
+
+        [Test]
+        public void StateChanged_ReplayWithNoNewStars_StillPaysTheWinReward()
+        {
+            var progress = Level(30, 5);
+            var player = new PlayerProgress(5);
+            player.RecordResult(0, 3);
+            var wallet = new Wallet();
+            var presenter = Presenter(progress, new PopupStack(), player, wallet: wallet);
+            presenter.Enable();
+
+            progress.ApplyTurn(ThreeGreenClears());
+
+            Assert.That(wallet.Coins, Is.EqualTo(5), "a replay pays only the flat reward, so coins can always be earned");
+            Assert.That(presenter.LastReward, Is.EqualTo(5));
+        }
+
+        [Test]
+        public void StateChanged_Lost_PaysNothing()
+        {
+            var progress = Level(1000, 1);
+            var wallet = new Wallet();
+            var presenter = Presenter(progress, new PopupStack(), wallet: wallet);
+            presenter.Enable();
+
+            progress.ApplyTurn(ThreeGreenClears());
+
+            Assert.That(wallet.Coins, Is.EqualTo(0));
+            Assert.That(presenter.LastReward, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void StateChanged_Won_PaysBeforeThePopupOpens()
+        {
+            // The win popup shows "+N coins" when it opens, so the reward must already be known and paid.
+            var progress = Level(30, 5);
+            var stack = new PopupStack();
+            var wallet = new Wallet();
+            var coinsWhenOpened = -1;
+            stack.Opened += _ => coinsWhenOpened = wallet.Coins;
+            Presenter(progress, stack, wallet: wallet).Enable();
+
+            progress.ApplyTurn(ThreeGreenClears());
+
+            Assert.That(coinsWhenOpened, Is.EqualTo(15));
+        }
+
+        [Test]
         public void Constructor_InvalidArguments_Throw()
         {
-            Assert.Throws<ArgumentNullException>(() => new LevelEndPresenter(null, new PopupStack(), new PlayerProgress(5), 0));
-            Assert.Throws<ArgumentNullException>(() => new LevelEndPresenter(Level(10, 5), null, new PlayerProgress(5), 0));
-            Assert.Throws<ArgumentNullException>(() => new LevelEndPresenter(Level(10, 5), new PopupStack(), null, 0));
+            var rewards = new RewardCalculator(Rules);
+            Assert.Throws<ArgumentNullException>(() => new LevelEndPresenter(null, new PopupStack(), new PlayerProgress(5), new Wallet(), rewards, 0));
+            Assert.Throws<ArgumentNullException>(() => new LevelEndPresenter(Level(10, 5), null, new PlayerProgress(5), new Wallet(), rewards, 0));
+            Assert.Throws<ArgumentNullException>(() => new LevelEndPresenter(Level(10, 5), new PopupStack(), null, new Wallet(), rewards, 0));
+            Assert.Throws<ArgumentNullException>(() => new LevelEndPresenter(Level(10, 5), new PopupStack(), new PlayerProgress(5), null, rewards, 0));
+            Assert.Throws<ArgumentNullException>(() => new LevelEndPresenter(Level(10, 5), new PopupStack(), new PlayerProgress(5), new Wallet(), null, 0));
         }
     }
 }

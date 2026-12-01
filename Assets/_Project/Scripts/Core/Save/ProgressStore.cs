@@ -1,4 +1,5 @@
 using System;
+using Game.Core.Economy;
 using Game.Core.Level;
 using Game.Core.Services;
 
@@ -46,14 +47,14 @@ namespace Game.Core.Save
         }
 
         /// <summary>Writes the current progress, always in the current version's format.</summary>
-        public void Save(PlayerProgress player)
+        public void Save(PlayerProgress player, Wallet wallet, BoosterInventory inventory)
         {
-            var snapshot = new SaveSnapshot(_migrator.CurrentVersion, player.ToArray());
+            var snapshot = new SaveSnapshot(_migrator.CurrentVersion, player.ToArray(), wallet.Coins, inventory.Hammers);
             _save.Save(_key, _serializer.ToJson(snapshot));
         }
 
-        /// <summary>Reads the saved progress into the player. See LoadResult for what can happen.</summary>
-        public LoadResult Load(PlayerProgress player)
+        /// <summary>Reads the saved progress, coins and hammers into the player's models. See LoadResult for what can happen.</summary>
+        public LoadResult Load(PlayerProgress player, Wallet wallet, BoosterInventory inventory)
         {
             if (!_save.TryLoad(_key, out var json))
                 return LoadResult.NoSave;
@@ -68,6 +69,8 @@ namespace Game.Core.Save
             {
                 case MigrationResult.Ok:
                     player.Restore(current.LevelStars);
+                    wallet.Restore(current.Coins);
+                    inventory.Restore(current.Hammers);
                     return LoadResult.Loaded;
                 case MigrationResult.TooNew:
                     return KeepCopy(json, NewerSuffix, LoadResult.NewerVersion);

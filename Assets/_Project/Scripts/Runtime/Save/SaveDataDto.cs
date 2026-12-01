@@ -12,14 +12,20 @@ namespace Game.Runtime.Save
     {
         [SerializeField] private int _version;
         [SerializeField] private int[] _levelStars;
+        [SerializeField] private int _coins;
+        [SerializeField] private int _hammers;
 
         public int Version => _version;
         public int[] LevelStars => _levelStars;
+        public int Coins => _coins;
+        public int Hammers => _hammers;
 
-        public SaveDataDto(int version, int[] levelStars)
+        public SaveDataDto(int version, int[] levelStars, int coins, int hammers)
         {
             _version = version;
             _levelStars = levelStars;
+            _coins = coins;
+            _hammers = hammers;
         }
     }
 }

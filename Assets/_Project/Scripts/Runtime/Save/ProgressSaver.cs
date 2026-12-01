@@ -1,3 +1,4 @@
+using Game.Core.Economy;
 using Game.Core.Level;
 using Game.Core.Save;
 using Game.Runtime.Level;
@@ -7,7 +8,7 @@ namespace Game.Runtime.Save
 {
     /// <summary>
     /// Keeps the player's stars across app restarts: it loads the saved progress at start-up and saves again whenever
-    /// stars change, when the app goes to the background, and when it quits. It is a composition point and holds no
+    /// stars, coins or hammers change, when the app goes to the background, and when it quits. It is a composition point and holds no
     /// rules; the rules live in ProgressStore.
     /// </summary>
     public sealed class ProgressSaver : MonoBehaviour
@@ -25,6 +26,8 @@ namespace Game.Runtime.Save
 
         private ProgressStore _store;
         private PlayerProgress _player;
+        private Wallet _wallet;
+        private BoosterInventory _boosters;
 
         private void Awake()
         {
@@ -38,10 +41,12 @@ namespace Game.Runtime.Save
         // Start, not Awake: Bootstrap creates the save service in its own Awake, so it exists by now.
         private void Start()
         {
-            _store = new ProgressStore(_bootstrap.Save, new JsonSaveSerializer(), new SaveMigrator(), _saveKey);
+            _store = new ProgressStore(_bootstrap.Save, new JsonSaveSerializer(), SaveMigrations.Create(), _saveKey);
             _player = _session.Player;
+            _wallet = _bootstrap.Wallet;
+            _boosters = _bootstrap.Boosters;
 
-            var result = _store.Load(_player);
+            var result = _store.Load(_player, _wallet, _boosters);
             if (result == LoadResult.Corrupt || result == LoadResult.NewerVersion)
                 GameLog.Error(nameof(ProgressSaver), $"Saved progress could not be used ({result}); a copy was kept and the game starts fresh.");
             else if (_debugMode)
@@ -49,12 +54,18 @@ namespace Game.Runtime.Save
 
             // Subscribed after loading, so restoring the saved stars does not trigger a save of its own.
             _player.LevelStarsChanged += HandleStarsChanged;
+            _wallet.CoinsChanged += HandleCoinsChanged;
+            _boosters.HammersChanged += HandleHammersChanged;
         }
 
         private void OnDestroy()
         {
             if (_player != null)
                 _player.LevelStarsChanged -= HandleStarsChanged;
+            if (_wallet != null)
+                _wallet.CoinsChanged -= HandleCoinsChanged;
+            if (_boosters != null)
+                _boosters.HammersChanged -= HandleHammersChanged;
         }
 
         // On Android the app is often ended from the task switcher without OnApplicationQuit, so going to the
@@ -75,15 +86,25 @@ namespace Game.Runtime.Save
             SaveNow();
         }
 
+        private void HandleCoinsChanged(int coins)
+        {
+            SaveNow();
+        }
+
+        private void HandleHammersChanged(int hammers)
+        {
+            SaveNow();
+        }
+
         private void SaveNow()
         {
             if (_store == null)
                 return;
 
-            _store.Save(_player);
+            _store.Save(_player, _wallet, _boosters);
 
             if (_debugMode)
-                GameLog.Info(nameof(ProgressSaver), $"saved, stars {_player.TotalStars}");
+                GameLog.Info(nameof(ProgressSaver), $"saved, stars {_player.TotalStars}, coins {_wallet.Coins}, hammers {_boosters.Hammers}");
         }
 
         [ContextMenu("Debug/Delete saved progress")]

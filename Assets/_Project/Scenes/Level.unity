@@ -1071,6 +1071,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b3f3c76f52125c5489f96ffda1848847, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game.Runtime::Game.Runtime.Level.LevelSession
+  _bootstrap: {fileID: 1625907463}
   _board: {fileID: 878711547}
   _hud: {fileID: 207999865}
   _popups: {fileID: 1013128201}
@@ -9548,6 +9549,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game.Runtime::Game.Runtime.Bootstrap
   _useFileSave: 1
+  _economyConfig: {fileID: 11400000, guid: 8c4f9622f2acab347b11604697919730, type: 2}
   _debugMode: 0
 --- !u!1 &1641186455
 GameObject:
