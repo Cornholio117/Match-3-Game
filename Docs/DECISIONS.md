@@ -72,3 +72,13 @@ Format:
 **Decision:** `SaveSnapshot` gained `Coins` and `Hammers`; `SaveMigrations.V1ToV2` upgrades old files (both 0), and `SaveMigrations.Create()` is the one migrator the game uses. Negative saved values load as 0.
 **Why:** Existing players' version 1 files must keep their stars. The step is an old save's only path to the new format, so it is never edited once released; a test loads a real version 1 file and checks the result.
 **Alternatives considered:** Treating a missing field as 0 without a version bump (works today, but hides the format change and breaks the "version tells the format" rule).
+
+## D-Hammer1 — The hammer reuses the turn resolver through "forced cells" (2026-12-01)
+**Decision:** `TurnResolver.Resolve` takes optional `forcedCells`. In the first wave they are cleared like matched cells, special gems among them fire, and gravity, refill and cascades run as for any turn. `BoardGame.TryHammer` builds the plus shape (the cell and its four neighbours that are on the board) and calls it.
+**Why:** One code path for everything that clears gems means the hammer gets chain reactions and cascades for free, and the view needs no new animation code: it plays the same Clear, Fall and Spawn steps. A separate hammer routine would have duplicated gravity and refill.
+**Alternatives considered:** A hammer that clears cells and then calls gravity and refill itself (duplicates the resolver and misses cascades and chain reactions).
+
+## D-Hammer2 — Arming is free, using spends the hammer; one use per level (2026-12-01)
+**Decision:** `HammerBooster` (one per level) holds `Armed` and `UsesLeft`. Pressing the HUD button arms it (and a second press cancels); the hammer leaves the inventory only when a gem is tapped. While armed, swipes are ignored. A hammer turn scores but costs no move, and cannot lose the level by itself. Uses per level (1) live in `SO_EconomyConfig`.
+**Why:** Spending on arming would punish a mis-press; ignoring swipes while armed stops a slipped finger from playing a real move. One use per level keeps the booster from replacing skill. No move cost makes the hammer a real rescue tool.
+**Alternatives considered:** Spending on arming (a cancel would need a refund path); letting swipes through while armed (accidental moves).

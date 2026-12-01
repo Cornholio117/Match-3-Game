@@ -50,6 +50,14 @@ Method: a probe walks the app through six scenarios (Main Menu idle, Level Selec
 - **Gameplay draw calls: 68-69 against the budget of 50 (the 64 gems are separate draw calls; SetPass is only 5 to 6 because the SRP Batcher is on).** Turning dynamic batching on in the URP asset did not change it (68). To investigate in week 8 on the device (for example one mesh for the board, or checking why the 2D renderer does not merge the gem sprites).
 - TextMeshPro text uses its own font atlas texture, which cannot go into the sprite atlas, so text and images still alternate between two textures.
 
+### Week 6 hammer turn (`BoardController`, Unity Editor Play mode, `GC Allocated In Frame`, median over frames)
+
+Method: the Week 4 probe, with the turn started by a hammer tap instead of a swipe (6 hammer turns, 240 idle frames first). The number that matters is the difference between turn frames and idle frames. Editor numbers; re-measure on the test device in week 8.
+
+| Date | Change | Metric | Before | After | Notes |
+|---|---|---|---|---|---|
+| 2026-12-01 | (measured, not changed) hammer turn: plus-shaped clear, gravity, refill, cascades | GC Alloc / frame during a turn, minus idle (median) | n/a | 0 B | idle median 10,206 B (Editor overhead), turn median 10,206 B; the 5-cell list is reused (`BoardGame._hammerCells`) |
+
 ### Week 4 board animations (`BoardView`, Unity Editor Play mode, `GC Allocated In Frame`, median over frames)
 
 Method: a probe samples the per-frame allocation counter without allocating itself (preallocated arrays), first for 240 idle frames, then for the frames of 6 turns (a swap plus its cascade). The Editor allocates about 22 KB per frame on its own, so the number that matters is the **difference** between turn frames and idle frames. Editor numbers; re-measure on the test device in week 8.
