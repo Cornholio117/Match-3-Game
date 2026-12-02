@@ -438,3 +438,9 @@ Development build `Builds/economy_check.apk` (106 s build, 64 MB, built from the
 
 ## Phone check 5: level backgrounds from Addressables (2026-12-02)
 `Builds/addressables_check.apk` on the Galaxy S21 FE. Level 1 showed the blue gradient and, after pause, Level Select, then level 2, the green one; both filled the whole screen behind the HUD, board and hammer button, with the gems easy to read. No Addressables errors or exceptions in the device log for our process. Not covered: levels 3 to 5 on the device, and a Profiler memory capture (the release behaviour was checked by held-load counts in the Editor only).
+
+## Real background art and the level map (2026-12-02)
+- **Art:** eight pictures from the developer (768x1376). Levels 1 to 5: Asteroid Belt, Alien Crystal Cave, Nebula Garden, Lava Planet Orbit, Ice Comet Field. Plus main menu, level selection map and level-complete (win popup).
+- **Level map:** the level buttons are now round nodes on the map's road (level 1 at the bottom), stars below each; the grid object was removed; Back and Shop sit side by side at the bottom. New sprite `SPR_UI_Circle` in the UI atlas.
+- **Verified:** 546 EditMode tests pass; Android development build; on the Galaxy S21 FE the menu, map and all five level backgrounds were screenshotted (using a test save written to the phone). Not seen on the phone: the win popup art (checked as an Editor render).
+- **Open:** HUD text is harder to read over the bright comets of level 5 (and less so over level 1's asteroids); the pictures are enlarged about 1.7x and cropped about 9% on each side on this phone; the README screenshots still show the old plain backgrounds; check the art tool's licence terms before a store release.
