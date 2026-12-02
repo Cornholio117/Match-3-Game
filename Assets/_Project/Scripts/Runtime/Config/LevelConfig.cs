@@ -33,6 +33,11 @@ namespace Game.Runtime.Config
         [Tooltip("The colour to collect. Only used when the goal type is Collect Color; it must be one of the colours in play.")]
         [SerializeField] private PieceColor _goalColor = PieceColor.Green;
 
+        [Header("Look")]
+        [Tooltip("The Addressables address of the picture behind the board. Empty means a plain background.")]
+        [SerializeField] private string _backgroundAddress = "";
+
+        public string BackgroundAddress => _backgroundAddress;
         public int Width => _width;
         public int Height => _height;
         public int ColorCount => _colorCount;

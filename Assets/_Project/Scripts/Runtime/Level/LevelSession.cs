@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
 using Game.Core.Board;
+using Game.Core.Content;
 using Game.Core.Economy;
 using Game.Core.Level;
 using Game.Core.UI;
 using Game.Runtime.Board;
 using Game.Runtime.Config;
+using Game.Runtime.Content;
 using Game.Runtime.UI;
 using UnityEngine;
 
@@ -31,6 +33,9 @@ namespace Game.Runtime.Level
         [Tooltip("The hammer button on the HUD.")]
         [SerializeField] private HammerButtonView _hammerButton;
 
+        [Tooltip("Draws the level's background behind the board.")]
+        [SerializeField] private LevelBackgroundView _background;
+
         [Header("Levels")]
         [SerializeField] private LevelCatalog _catalog;
 
@@ -47,6 +52,7 @@ namespace Game.Runtime.Level
         private EndPopupPresenter _losePresenter;
         private HammerBooster _hammer;
         private HammerPresenter _hammerPresenter;
+        private AssetSlot<Sprite> _backgroundSlot;
 
         /// <summary>Raised when a popup button asks to leave the level for the level select screen.</summary>
         public event Action LevelSelectRequested;
@@ -68,7 +74,7 @@ namespace Game.Runtime.Level
 
         private void Awake()
         {
-            if (_bootstrap == null || _board == null || _hud == null || _popups == null || _pausePopup == null || _winPopup == null || _losePopup == null || _hammerButton == null
+            if (_bootstrap == null || _board == null || _hud == null || _popups == null || _pausePopup == null || _winPopup == null || _losePopup == null || _hammerButton == null || _background == null
                 || _catalog == null || _catalog.Count == 0)
             {
                 GameLog.Error(nameof(LevelSession), $"Missing board, HUD, popup or level catalog reference on {name}");
@@ -77,12 +83,14 @@ namespace Game.Runtime.Level
             }
 
             _pausePresenter = new PausePopupPresenter(_pausePopup, _popups.Stack, this);
+            _backgroundSlot = new AssetSlot<Sprite>(_bootstrap.SpriteLoader);
         }
 
         private void OnEnable()
         {
             _board.TurnPlayed += HandleTurnPlayed;
             _board.HammerPlayed += HandleHammerPlayed;
+            _backgroundSlot.Changed += HandleBackgroundChanged;
             _pausePresenter.Enable();
         }
 
@@ -92,6 +100,10 @@ namespace Game.Runtime.Level
             _board.HammerPlayed -= HandleHammerPlayed;
             _pausePresenter.Disable();
             DisablePresenters();
+
+            // Emptied while still listening, so the view lets go of the sprite before it is released.
+            LeaveLevel();
+            _backgroundSlot.Changed -= HandleBackgroundChanged;
         }
 
         /// <summary>Starts a level from the catalog: a fresh board, new progress and new presenters.</summary>
@@ -107,11 +119,39 @@ namespace Game.Runtime.Level
             _levelIndex = index;
             var level = _catalog.Get(index);
             _board.StartLevel(level);
+            _ = ShowBackgroundAsync(level.BackgroundAddress);
             BuildProgress(level);
             EnablePresenters();
 
             if (_debugMode)
                 GameLog.Info(nameof(LevelSession), $"started level {index + 1} ({level.name})");
+        }
+
+        /// <summary>Releases what only a level needs (its background). Safe to call when no level is running.</summary>
+        public void LeaveLevel()
+        {
+            _backgroundSlot?.Clear();
+        }
+
+        // The level is playable at once; the picture appears when it has loaded.
+        private async Awaitable ShowBackgroundAsync(string address)
+        {
+            try
+            {
+                await _backgroundSlot.ShowAsync(address);
+            }
+            catch (Exception exception)
+            {
+                GameLog.Error(nameof(LevelSession), exception.ToString());
+            }
+        }
+
+        private void HandleBackgroundChanged(Sprite sprite)
+        {
+            _background.SetSprite(sprite);
+
+            if (_debugMode)
+                GameLog.Info(nameof(LevelSession), $"background {(sprite != null ? sprite.name : "none")}");
         }
 
         /// <summary>Starts the current level over.</summary>

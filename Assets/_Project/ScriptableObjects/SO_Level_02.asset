@@ -19,3 +19,4 @@ MonoBehaviour:
   _goalType: 1
   _goalAmount: 50
   _goalColor: 1
+  _backgroundAddress: backgrounds/level02

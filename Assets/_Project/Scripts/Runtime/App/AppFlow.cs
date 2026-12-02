@@ -137,12 +137,13 @@ namespace Game.Runtime.App
             // The board is hidden off the gameplay screen, so a stray touch must not play a turn on it.
             _board.SetInputEnabled(screen == AppScreen.Gameplay);
 
-            // Leaving gameplay leaves no popup behind.
+            // Leaving gameplay leaves no popup behind and releases the level's background.
             if (screen != AppScreen.Gameplay)
             {
                 _popups.Stack.Close(PopupId.Pause);
                 _popups.Stack.Close(PopupId.Win);
                 _popups.Stack.Close(PopupId.Lose);
+                _session.LeaveLevel();
             }
         }
 

@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: LevelBackgrounds
+  m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
+  m_GroupName: LevelBackgrounds
+  m_GUID: 4fcbcc30716a6024996606dbcb197510
+  m_SerializeEntries:
+  - m_GUID: 479f9b03ba2d9b94d8c61def53f02280
+    m_Address: backgrounds/level03
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - level-background
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6d4b121171af7dd4d9081da5731c6d1a
+    m_Address: backgrounds/level01
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - level-background
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9cd5103f4381280409fd94c38d726305
+    m_Address: backgrounds/level05
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - level-background
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bb446f77d985a8e47bdaf00b6b14cc79
+    m_Address: backgrounds/level02
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - level-background
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c12c2201fc889754db19f7452e9740fe
+    m_Address: backgrounds/level04
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - level-background
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: 702633d1c516a0d4aa9308d0613f90bb, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: b0b7e6aa70368c2489c8bcdda4144133, type: 2}
+    - {fileID: 11400000, guid: 8d686ba5545626d4c86fb4672196b7ce, type: 2}

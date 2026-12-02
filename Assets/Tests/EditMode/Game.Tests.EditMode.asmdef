@@ -4,6 +4,8 @@
     "references": [
         "Game.Core",
         "Game.Runtime",
+        "Unity.Addressables",
+        "Unity.Addressables.Editor",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],
