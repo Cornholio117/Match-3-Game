@@ -82,3 +82,13 @@ Format:
 **Decision:** `HammerBooster` (one per level) holds `Armed` and `UsesLeft`. Pressing the HUD button arms it (and a second press cancels); the hammer leaves the inventory only when a gem is tapped. While armed, swipes are ignored. A hammer turn scores but costs no move, and cannot lose the level by itself. Uses per level (1) live in `SO_EconomyConfig`.
 **Why:** Spending on arming would punish a mis-press; ignoring swipes while armed stops a slipped finger from playing a real move. One use per level keeps the booster from replacing skill. No move cost makes the hammer a real rescue tool.
 **Alternatives considered:** Spending on arming (a cancel would need a refund path); letting swipes through while armed (accidental moves).
+
+## D-Addr1 — Loading goes through an IAssetLoader, and one AssetSlot owns the release rules (2026-12-02)
+**Decision:** Addressables 2.10.3 (the version bundled with the Editor). Only `AddressableSpriteLoader` calls the Addressables API. `AssetSlot<T>` (plain C#) holds at most one asset: it releases what it replaces, releases a load that arrives after it is no longer wanted, and does not reload the address it already holds.
+**Why:** Every load needs exactly one release or the memory leaks, and the hard cases are timing ones (a slow load overtaken by a new level, or leaving while loading). In plain C# with a fake loader, tests can force those orders.
+**Alternatives considered:** Calling `LoadAssetAsync` and `Release` directly in `LevelSession` (the timing cases could not be tested); a direct sprite reference on `LevelConfig` (every background would load with the catalog).
+
+## D-Addr2 — A level names its background by text address; one bundle per background (2026-12-02)
+**Decision:** `LevelConfig` stores a string address. The `LevelBackgrounds` group uses Pack Separately. Two EditMode tests check that every level's address exists, is a sprite and is packed in its own bundle. `AddressableAssetsData` stays where Unity creates it, and the content is built with every player build (set in the settings, not left to a per-machine preference).
+**Why:** A text address keeps level data free of Addressables types and can be changed by remote data later; the tests cover the missing compile-time check. A shared bundle would keep all backgrounds in memory while one is used. Backgrounds are deliberately not in a sprite atlas (exception to R5.7) for the same reason.
+**Alternatives considered:** `AssetReference` on the level (safer in the Inspector, but ties level data to the Addressables API); packing all backgrounds together.
