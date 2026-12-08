@@ -97,3 +97,18 @@ Format:
 **Decision:** The main menu, level map and level-complete pictures are in `_Project/Art/Backgrounds/` and referenced directly by their UI Images, scaled with `AspectRatioFitter` (envelope parent). The five level pictures replaced the placeholders under the same Addressables addresses. None are in a sprite atlas.
 **Why:** The menus and the win popup are needed in every session, so loading them on demand adds code and gains little (three ASTC 6x6 pictures of 768x1376, under 2 MB together). Only one level picture is needed at a time, which is what Addressables is for. The level buttons are children of the map picture, placed by fractions of its size, so they stay on the road on any screen shape.
 **Alternatives considered:** Addressables for the menu art (more loading states for no real saving); keeping the two-column level grid over the map (hides the road).
+
+## D-Remote1 — Level rules and backgrounds load from a content server (2026-12-08)
+**Decision:** The `LevelData` and `LevelBackgrounds` groups are remote (one bundle per level or picture) and the remote catalog is on, so the game checks at start-up whether content changed. `LevelCatalog` lists level **addresses**; `LevelSession` loads a level's data through an `AssetSlot<LevelConfig>` before building the board, with a start ticket so a level started (or left) while another is loading is dropped. The level count stays in the app.
+**Why:** A level's moves, goal or art can be tuned after release without a store update, which is how live mobile games adjust difficulty. A direct reference from the catalog would copy the levels into the app and the server copy would be ignored.
+**Alternatives considered:** Keeping levels local and only the art remote (no rule changes without a release); a JSON override file (another format to keep in step with the ScriptableObjects); downloading everything at start-up (slower first launch).
+
+## D-Remote2 — A development server on the local network, plain HTTP in development builds only (2026-12-08)
+**Decision:** The `Dev-LocalServer` Addressables profile loads from `http://192.168.1.60:8080/[BuildTarget]`, served from `ServerData` by `Tools/serve_content.ps1`. The `Default` profile is unchanged. `insecureHttpOption` is Development Only. The content state file of the build that is on the phone is kept in `Docs/ContentState/` so content-only updates can be built against it.
+**Why:** No account, cost or public upload for learning the workflow; the same settings point at real hosting later (only the profile path changes). Release builds must use HTTPS, which the setting enforces.
+**Alternatives considered:** GitHub Pages or a cloud bucket now (public, needs accounts); allowing HTTP always (unsafe in a release).
+
+## D-Remote3 — When a level cannot be downloaded, the player goes back to the map (2026-12-08)
+**Decision:** If a level's data cannot be loaded (offline and never downloaded), `LevelSession` logs an error and returns to level select. Levels downloaded before keep working offline from the cache.
+**Why:** Simplest safe behaviour; nothing crashes and no half-built level is shown. A message to the player belongs with the UI art pass.
+**Alternatives considered:** Shipping all levels inside the app and only updating from the server (best for players, planned before a release); an error popup now (UI work postponed by the developer).
