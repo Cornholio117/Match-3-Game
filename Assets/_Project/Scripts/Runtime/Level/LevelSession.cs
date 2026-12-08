@@ -53,6 +53,8 @@ namespace Game.Runtime.Level
         private HammerBooster _hammer;
         private HammerPresenter _hammerPresenter;
         private AssetSlot<Sprite> _backgroundSlot;
+        private AssetSlot<LevelConfig> _levelSlot;
+        private int _startTicket;
 
         /// <summary>Raised when a popup button asks to leave the level for the level select screen.</summary>
         public event Action LevelSelectRequested;
@@ -84,6 +86,7 @@ namespace Game.Runtime.Level
 
             _pausePresenter = new PausePopupPresenter(_pausePopup, _popups.Stack, this);
             _backgroundSlot = new AssetSlot<Sprite>(_bootstrap.SpriteLoader);
+            _levelSlot = new AssetSlot<LevelConfig>(_bootstrap.LevelLoader);
         }
 
         private void OnEnable()
@@ -106,10 +109,26 @@ namespace Game.Runtime.Level
             _backgroundSlot.Changed -= HandleBackgroundChanged;
         }
 
-        /// <summary>Starts a level from the catalog: a fresh board, new progress and new presenters.</summary>
+        /// <summary>
+        /// Starts a level from the catalog: its data is loaded (from memory, the download cache or the content server),
+        /// then the board, progress and presenters are built. If the data cannot be loaded, the player is sent back
+        /// to the level select screen.
+        /// </summary>
         public void StartLevel(int index)
         {
+            _ = StartLevelAsync(index);
+        }
+
+        private async Awaitable StartLevelAsync(int index)
+        {
+            // The ticket works like AssetSlot's: if another level is started, or the player leaves, while this one
+            // is loading, this start is dropped when it wakes up.
+            var ticket = ++_startTicket;
+
             DisablePresenters();
+
+            // No turn may count while the next level is loading (the old board is still on screen for a moment).
+            _progress = null;
 
             // A new level never starts with the last level's result popups still open (the buttons close them first,
             // but a restart from code or a back-navigation must be safe too).
@@ -117,7 +136,28 @@ namespace Game.Runtime.Level
             _popups.Stack.Close(PopupId.Lose);
 
             _levelIndex = index;
-            var level = _catalog.Get(index);
+
+            LevelConfig level;
+            try
+            {
+                level = await _levelSlot.ShowAsync(_catalog.GetAddress(index));
+            }
+            catch (Exception exception)
+            {
+                GameLog.Error(nameof(LevelSession), exception.ToString());
+                level = null;
+            }
+
+            if (ticket != _startTicket)
+                return;
+
+            if (level == null)
+            {
+                GameLog.Error(nameof(LevelSession), $"Level {index + 1} could not be loaded; back to level select.");
+                OpenLevelSelect();
+                return;
+            }
+
             _board.StartLevel(level);
             _ = ShowBackgroundAsync(level.BackgroundAddress);
             BuildProgress(level);
@@ -127,9 +167,13 @@ namespace Game.Runtime.Level
                 GameLog.Info(nameof(LevelSession), $"started level {index + 1} ({level.name})");
         }
 
-        /// <summary>Releases what only a level needs (its background). Safe to call when no level is running.</summary>
+        /// <summary>
+        /// Releases what only a level needs (its background) and drops a level start that is still loading. The level
+        /// data stays loaded: it is tiny, and the board keeps using it until the next level replaces it.
+        /// </summary>
         public void LeaveLevel()
         {
+            _startTicket++;
             _backgroundSlot?.Clear();
         }
 

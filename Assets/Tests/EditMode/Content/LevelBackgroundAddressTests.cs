@@ -35,7 +35,7 @@ namespace Game.Tests.EditMode.Content
 
             for (var i = 0; i < catalog.Count; i++)
             {
-                var address = catalog.Get(i).BackgroundAddress;
+                var address = Game.Tests.EditMode.Config.LevelAssets.Get(catalog, i).BackgroundAddress;
                 Assert.That(address, Is.Not.Empty, $"level {i + 1} has no background address");
 
                 var entry = FindEntry(address);
@@ -53,7 +53,7 @@ namespace Game.Tests.EditMode.Content
 
             for (var i = 0; i < catalog.Count; i++)
             {
-                var entry = FindEntry(catalog.Get(i).BackgroundAddress);
+                var entry = FindEntry(Game.Tests.EditMode.Config.LevelAssets.Get(catalog, i).BackgroundAddress);
                 Assert.That(entry, Is.Not.Null);
 
                 var schema = entry.parentGroup.GetSchema<BundledAssetGroupSchema>();

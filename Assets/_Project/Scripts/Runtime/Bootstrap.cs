@@ -1,6 +1,7 @@
 using Game.Core.Content;
 using Game.Core.Economy;
 using Game.Core.Services;
+using Game.Runtime.Config;
 using Game.Runtime.Content;
 using Game.Runtime.Economy;
 using Game.Runtime.Save;
@@ -27,6 +28,7 @@ namespace Game.Runtime
         public IAnalyticsService Analytics { get; private set; }
 
         private IAssetLoader<Sprite> _spriteLoader;
+        private IAssetLoader<LevelConfig> _levelLoader;
         private EconomyRules _economy;
         private Wallet _wallet;
         private BoosterInventory _boosters;
@@ -35,7 +37,10 @@ namespace Game.Runtime
         // them in their own Awake without depending on which object Unity wakes first.
 
         /// <summary>Loads sprites by address (Addressables behind an interface).</summary>
-        public IAssetLoader<Sprite> SpriteLoader => _spriteLoader ??= new AddressableSpriteLoader();
+        public IAssetLoader<Sprite> SpriteLoader => _spriteLoader ??= new AddressableAssetLoader<Sprite>();
+
+        /// <summary>Loads level data by address, so levels can be updated from the content server.</summary>
+        public IAssetLoader<LevelConfig> LevelLoader => _levelLoader ??= new AddressableAssetLoader<LevelConfig>();
 
         /// <summary>The reward and price numbers, taken from the economy config.</summary>
         public EconomyRules Economy => _economy ??= _economyConfig.ToRules();

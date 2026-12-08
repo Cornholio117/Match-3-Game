@@ -14,7 +14,7 @@ namespace Game.Tests.EditMode.Balance
 
         private static LevelConfig Load(int number)
         {
-            return AssetDatabase.LoadAssetAtPath<LevelConfig>($"Assets/_Project/ScriptableObjects/SO_Level_0{number}.asset");
+            return AssetDatabase.LoadAssetAtPath<LevelConfig>($"Assets/_Project/AddressableContent/Levels/SO_Level_0{number}.asset");
         }
 
         private static int WinPercent(LevelConfig level, PlayerKind kind, out int stuck)

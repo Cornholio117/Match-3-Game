@@ -201,6 +201,94 @@ namespace Game.Tests.EditMode.Content
         }
 
         [Test]
+        public void ShowAsync_LoadFinishes_ReturnsTheAsset()
+        {
+            var loader = new FakeLoader();
+            var slot = new AssetSlot<Asset>(loader);
+
+            var task = slot.ShowAsync("one");
+            loader.Finish("one");
+
+            Assert.That(task.IsCompleted, Is.True);
+            Assert.That(task.Result, Is.SameAs(slot.Current));
+        }
+
+        [Test]
+        public void ShowAsync_SameAddressWhileLoading_WaitsForTheSameLoad()
+        {
+            // Pressing Play twice quickly must not start a second load, and both callers get the level.
+            var loader = new FakeLoader();
+            var slot = new AssetSlot<Asset>(loader);
+
+            var first = slot.ShowAsync("one");
+            var second = slot.ShowAsync("one");
+            Assert.That(second.IsCompleted, Is.False, "the second caller waits instead of getting nothing");
+
+            loader.Finish("one");
+
+            Assert.That(loader.Loads, Is.EqualTo(new[] { "one" }));
+            Assert.That(first.Result.Address, Is.EqualTo("one"));
+            Assert.That(second.Result, Is.SameAs(first.Result));
+        }
+
+        [Test]
+        public void ShowAsync_SameAddressWhenHeld_ReturnsItAtOnce()
+        {
+            var loader = new FakeLoader();
+            var slot = new AssetSlot<Asset>(loader);
+            _ = slot.ShowAsync("one");
+            loader.Finish("one");
+
+            var again = slot.ShowAsync("one");
+
+            Assert.That(again.IsCompleted, Is.True);
+            Assert.That(again.Result, Is.SameAs(slot.Current));
+        }
+
+        [Test]
+        public void ShowAsync_OvertakenByAnotherAddress_ReturnsNull()
+        {
+            var loader = new FakeLoader();
+            var slot = new AssetSlot<Asset>(loader);
+            var first = slot.ShowAsync("one");
+            _ = slot.ShowAsync("two");
+
+            loader.Finish("two");
+            loader.Finish("one");
+
+            Assert.That(first.Result, Is.Null, "the caller learns its load is no longer wanted");
+        }
+
+        [Test]
+        public void ShowAsync_LoaderFinishesAtOnce_HoldsTheAssetAndCanBeAskedAgain()
+        {
+            var loader = new InstantLoader();
+            var slot = new AssetSlot<Asset>(loader);
+
+            var task = slot.ShowAsync("one");
+            var again = slot.ShowAsync("one");
+
+            Assert.That(task.Result.Address, Is.EqualTo("one"));
+            Assert.That(again.Result, Is.SameAs(task.Result));
+            Assert.That(loader.Loads, Is.EqualTo(1));
+        }
+
+        private sealed class InstantLoader : IAssetLoader<Asset>
+        {
+            public int Loads;
+
+            public Task<Asset> LoadAsync(string address)
+            {
+                Loads++;
+                return Task.FromResult(new Asset(address));
+            }
+
+            public void Release(Asset asset)
+            {
+            }
+        }
+
+        [Test]
         public void Constructor_NullLoader_Throws()
         {
             Assert.Throws<ArgumentNullException>(() => new AssetSlot<Asset>(null));

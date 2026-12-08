@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: LevelData
+  m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
+  m_GroupName: LevelData
+  m_GUID: 0b1745da5dbbe734f876b49ad3b4d0c8
+  m_SerializeEntries:
+  - m_GUID: 291d6cda636bd0043a6050556506d876
+    m_Address: levels/level03
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - level-data
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 442c41f2ebd1bd14aa2a5b3259e920f4
+    m_Address: levels/level01
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - level-data
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9d5a65e5bfff9964a9ff79253cba8836
+    m_Address: levels/level02
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - level-data
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: cf863330ed8d52a49823cc6ee676d451
+    m_Address: levels/level05
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - level-data
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: fe1dedef65453174c9b398c476da2b7a
+    m_Address: levels/level04
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - level-data
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: 702633d1c516a0d4aa9308d0613f90bb, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: e003f12c8fc83a34293e2fc3ca44ef64, type: 2}
+    - {fileID: 11400000, guid: 4769f854ad1b1914caa25f8945787049, type: 2}
