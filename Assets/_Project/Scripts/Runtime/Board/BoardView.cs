@@ -7,7 +7,9 @@ namespace Game.Runtime.Board
 {
     /// <summary>
     /// Shows the board and plays back what happened to it. It holds no game rules: the model decides, this only
-    /// animates the recorded steps (clear, fall, spawn) and the swap itself.
+    /// animates the recorded steps (clear, create, fall, spawn), the swap itself and the fill at the start of a level.
+    /// A wave of steps is played as overlapping animations (the fall starts while the clear is finishing, columns start
+    /// one after another from the left), but the next wave waits until every gem has landed.
     /// </summary>
     public sealed class BoardView : MonoBehaviour
     {
@@ -15,24 +17,49 @@ namespace Game.Runtime.Board
         [SerializeField] private PiecePool _pool;
         [SerializeField] private PieceSet _pieceSet;
 
-        [Header("Animation")]
+        [Header("Swap")]
         [Tooltip("Seconds for two gems to trade places.")]
         [SerializeField, Min(0.01f)] private float _swapSeconds = 0.15f;
 
-        [Tooltip("Seconds for cleared gems to shrink away.")]
-        [SerializeField, Min(0.01f)] private float _clearSeconds = 0.15f;
+        [Header("Clear")]
+        [Tooltip("Seconds for cleared gems to grow a little and then shrink away.")]
+        [SerializeField, Min(0.01f)] private float _clearSeconds = 0.2f;
 
-        [Tooltip("Seconds for gems to fall into gaps.")]
-        [SerializeField, Min(0.01f)] private float _fallSeconds = 0.2f;
+        [Tooltip("How big a clearing gem grows before it shrinks, relative to normal size. 1 turns the grow off.")]
+        [SerializeField, Range(1f, 1.5f)] private float _clearGrowScale = 1.15f;
 
-        [Tooltip("Seconds for new gems to drop in from above the board.")]
-        [SerializeField, Min(0.01f)] private float _spawnSeconds = 0.25f;
+        [Tooltip("The share of the clear time spent growing before the shrink starts.")]
+        [SerializeField, Range(0.05f, 0.8f)] private float _clearGrowShare = 0.3f;
 
+        [Tooltip("How far into the clear animation the gems above start to fall (0 = at once, 1 = after it ends).")]
+        [SerializeField, Range(0f, 1f)] private float _fallStartsAt = 0.55f;
+
+        [Header("Fall")]
+        [Tooltip("How fast gems accelerate when they fall, in cells per second squared. Higher falls faster. A 1-cell fall takes sqrt(2 / gravity) seconds.")]
+        [SerializeField, Min(1f)] private float _gravity = 60f;
+
+        [Tooltip("Extra start delay for each column to the right, in seconds, so a wave sweeps from left to right. 0 drops all columns together.")]
+        [SerializeField, Min(0f)] private float _columnDelay = 0.03f;
+
+        [Tooltip("Seconds of a short squash when a gem lands.")]
+        [SerializeField, Min(0.01f)] private float _squashSeconds = 0.1f;
+
+        [Tooltip("How much a landing gem is squashed at its deepest (0.12 = 12% shorter). 0 turns the squash off: gems are rocks, so they land stiff. Try a small value for softer gems.")]
+        [SerializeField, Range(0f, 0.3f)] private float _squashDepth = 0f;
+
+        [Header("New special gem")]
         [Tooltip("Seconds for the pop when a gem turns into a special gem.")]
         [SerializeField, Min(0.01f)] private float _createSeconds = 0.2f;
 
         [Tooltip("How big a new special gem grows at the peak of its pop, relative to normal size.")]
         [SerializeField, Min(1f)] private float _popScale = 1.35f;
+
+        [Header("Level start")]
+        [Tooltip("Extra start delay for each column to the right when the board fills at the start of a level.")]
+        [SerializeField, Min(0f)] private float _introColumnDelay = 0.06f;
+
+        [Tooltip("Extra start delay for each row going up when the board fills at the start of a level.")]
+        [SerializeField, Min(0f)] private float _introRowDelay = 0.025f;
 
         [Header("Debug")]
         [SerializeField] private bool _debugMode;
@@ -43,8 +70,13 @@ namespace Game.Runtime.Board
         private readonly List<Vector3> _to = new List<Vector3>();
 
         private PieceView[,] _pieces;
+        private PieceTweener _tweener;
+        private int[] _spawnsInColumn;
         private int _width;
         private int _height;
+
+        // Changes whenever the board is rebuilt, so an animation that is still running for the old board stops.
+        private int _generation;
 
         private void Awake()
         {
@@ -52,17 +84,23 @@ namespace Game.Runtime.Board
             {
                 GameLog.Error(nameof(BoardView), $"Missing pool or piece set on {name}");
                 enabled = false;
+                return;
             }
+
+            _tweener = new PieceTweener(_pool);
         }
 
         /// <summary>Shows a board instantly, with every gem in its cell.</summary>
         public void Build(BoardModel board)
         {
+            _generation++;
+            _tweener.CancelAll();
             ReleaseAll();
 
             _width = board.Width;
             _height = board.Height;
             _pieces = new PieceView[_width, _height];
+            _spawnsInColumn = new int[_width];
 
             for (var y = 0; y < _height; y++)
             {
@@ -87,6 +125,34 @@ namespace Game.Runtime.Board
             var local = transform.InverseTransformPoint(world);
             cell = new GridPosition(Mathf.RoundToInt(local.x), Mathf.RoundToInt(local.y));
             return cell.IsInside(_width, _height);
+        }
+
+        /// <summary>
+        /// Fills the board that Build just showed: every gem drops in from above, the bottom row of the left column
+        /// first, so the board fills like a wave sweeping to the right. Call it right after Build, in the same frame.
+        /// </summary>
+        public async Awaitable PlayIntroAsync()
+        {
+            ConfigureTweener();
+            var generation = _generation;
+            var now = Time.time;
+
+            for (var y = 0; y < _height; y++)
+            {
+                for (var x = 0; x < _width; x++)
+                {
+                    var piece = _pieces[x, y];
+                    var target = CellToWorld(new GridPosition(x, y));
+                    var from = target + transform.up * (_height + 1);
+                    var delay = BoardMotion.ColumnDelay(x, _introColumnDelay) + y * _introRowDelay;
+                    var seconds = BoardMotion.FallSeconds(_height + 1, _gravity);
+                    piece.transform.position = from;
+                    _tweener.Add(piece, PieceMotion.Fall, from, target, now + delay, seconds, hiddenUntilStart: true);
+                    ScheduleSquash(piece, now + delay + seconds);
+                }
+            }
+
+            await AdvanceUntilIdleAsync(generation);
         }
 
         /// <summary>Slides two gems into each other's cell.</summary>
@@ -120,10 +186,16 @@ namespace Game.Runtime.Board
             await RunMovesAsync(_swapSeconds * 0.5f);
         }
 
-        /// <summary>Plays the recorded steps in order; steps of the same kind that follow each other play together.</summary>
+        /// <summary>
+        /// Plays the recorded steps in order. Within a wave the animations overlap; each wave starts only after the
+        /// last one has finished, so a gem is never cleared while it is still in the air.
+        /// </summary>
         public async Awaitable PlayStepsAsync(List<BoardStep> steps)
         {
+            ConfigureTweener();
+            var generation = _generation;
             var start = 0;
+
             while (start < steps.Count)
             {
                 var kind = steps[start].Kind;
@@ -134,51 +206,71 @@ namespace Game.Runtime.Board
                 switch (kind)
                 {
                     case BoardStepKind.Clear:
-                        await PlayClearsAsync(steps, start, end);
-                        break;
-                    case BoardStepKind.Fall:
-                        await PlayFallsAsync(steps, start, end);
-                        break;
-                    case BoardStepKind.Spawn:
-                        await PlaySpawnsAsync(steps, start, end);
+                        if (!await AdvanceUntilIdleAsync(generation))
+                            return;
+
+                        ScheduleClears(steps, start, end);
+
+                        // The gems above start falling while the clear is still finishing.
+                        if (!await AdvanceForAsync(generation, _clearSeconds * _fallStartsAt))
+                            return;
+
                         break;
                     case BoardStepKind.Create:
-                        await PlayCreatesAsync(steps, start, end);
+                        SchedulePops(steps, start, end);
+                        break;
+                    case BoardStepKind.Fall:
+                        ScheduleFalls(steps, start, end);
+                        break;
+                    case BoardStepKind.Spawn:
+                        ScheduleSpawns(steps, start, end);
                         break;
                 }
 
                 start = end;
             }
+
+            await AdvanceUntilIdleAsync(generation);
         }
 
-        private async Awaitable PlayClearsAsync(List<BoardStep> steps, int start, int end)
+        private void ConfigureTweener()
         {
-            _moving.Clear();
+            _tweener.ClearPeak = _clearGrowScale;
+            _tweener.ClearGrowShare = _clearGrowShare;
+            _tweener.PopPeak = _popScale;
+            _tweener.SquashDepth = _squashDepth;
+        }
+
+        private void ScheduleClears(List<BoardStep> steps, int start, int end)
+        {
+            var now = Time.time;
             for (var i = start; i < end; i++)
             {
                 var cell = steps[i].From;
-                _moving.Add(_pieces[cell.X, cell.Y]);
+                var piece = _pieces[cell.X, cell.Y];
                 _pieces[cell.X, cell.Y] = null;
+                var position = piece.transform.position;
+                _tweener.Add(piece, PieceMotion.Clear, position, position, now, _clearSeconds);
             }
-
-            var elapsed = 0f;
-            while (elapsed < _clearSeconds)
-            {
-                await Awaitable.NextFrameAsync();
-                destroyCancellationToken.ThrowIfCancellationRequested();
-                elapsed += Time.deltaTime;
-                var scale = 1f - Mathf.Clamp01(elapsed / _clearSeconds);
-                for (var i = 0; i < _moving.Count; i++)
-                    _moving[i].transform.localScale = new Vector3(scale, scale, 1f);
-            }
-
-            for (var i = 0; i < _moving.Count; i++)
-                _pool.Release(_moving[i]);
         }
 
-        private async Awaitable PlayFallsAsync(List<BoardStep> steps, int start, int end)
+        // The gem stays in its cell: it gets its overlay and a short pop so the player notices the new special gem.
+        private void SchedulePops(List<BoardStep> steps, int start, int end)
         {
-            BeginMoves();
+            var now = Time.time;
+            for (var i = start; i < end; i++)
+            {
+                var cell = steps[i].From;
+                var piece = _pieces[cell.X, cell.Y];
+                piece.SetKind(steps[i].SpecialKind, _pieceSet.GetOverlay(steps[i].SpecialKind));
+                var position = piece.transform.position;
+                _tweener.Add(piece, PieceMotion.Pop, position, position, now, _createSeconds);
+            }
+        }
+
+        private void ScheduleFalls(List<BoardStep> steps, int start, int end)
+        {
+            var now = Time.time;
             for (var i = start; i < end; i++)
             {
                 var from = steps[i].From;
@@ -186,57 +278,82 @@ namespace Game.Runtime.Board
                 var piece = _pieces[from.X, from.Y];
                 _pieces[from.X, from.Y] = null;
                 _pieces[to.X, to.Y] = piece;
-                AddMove(piece, CellToWorld(to));
-            }
 
-            await RunMovesAsync(_fallSeconds);
+                var seconds = BoardMotion.FallSeconds(from.Y - to.Y, _gravity);
+                var begin = now + BoardMotion.ColumnDelay(to.X, _columnDelay);
+                _tweener.Add(piece, PieceMotion.Fall, piece.transform.position, CellToWorld(to), begin, seconds);
+                ScheduleSquash(piece, begin + seconds);
+            }
         }
 
-        private async Awaitable PlaySpawnsAsync(List<BoardStep> steps, int start, int end)
+        // New gems enter just above the top edge, stacked in the order they will sit, so they keep their spacing and
+        // all travel the same distance: as many cells as there are new gems in their column.
+        private void ScheduleSpawns(List<BoardStep> steps, int start, int end)
         {
-            BeginMoves();
+            var now = Time.time;
+            for (var x = 0; x < _width; x++)
+                _spawnsInColumn[x] = 0;
+
+            for (var i = start; i < end; i++)
+                _spawnsInColumn[steps[i].From.X]++;
+
             for (var i = start; i < end; i++)
             {
                 var cell = steps[i].From;
-
-                // Start one board-height above the target so new gems drop in from above and keep their spacing.
+                var distance = _spawnsInColumn[cell.X];
                 var target = CellToWorld(cell);
-                var piece = CreatePiece(steps[i].Color, target + Vector3.up * _height);
+                var from = target + transform.up * distance;
+                var piece = CreatePiece(steps[i].Color, from);
                 _pieces[cell.X, cell.Y] = piece;
-                AddMove(piece, target);
-            }
 
-            await RunMovesAsync(_spawnSeconds);
+                var seconds = BoardMotion.FallSeconds(distance, _gravity);
+                var begin = now + BoardMotion.ColumnDelay(cell.X, _columnDelay);
+                _tweener.Add(piece, PieceMotion.Fall, from, target, begin, seconds);
+                ScheduleSquash(piece, begin + seconds);
+            }
         }
 
-        // The gem stays in its cell: it gets its overlay and a short pop so the player notices the new special gem.
-        private async Awaitable PlayCreatesAsync(List<BoardStep> steps, int start, int end)
+        private void ScheduleSquash(PieceView piece, float landsAt)
         {
-            _moving.Clear();
-            for (var i = start; i < end; i++)
+            if (_squashDepth <= 0f)
+                return;
+
+            var position = piece.transform.position;
+            _tweener.Add(piece, PieceMotion.Squash, position, position, landsAt, _squashSeconds);
+        }
+
+        // Runs the animations until none is left. False when the board was rebuilt meanwhile and this should stop.
+        private async Awaitable<bool> AdvanceUntilIdleAsync(int generation)
+        {
+            while (_tweener.HasActive)
             {
-                var cell = steps[i].From;
-                var piece = _pieces[cell.X, cell.Y];
-                piece.SetKind(steps[i].SpecialKind, _pieceSet.GetOverlay(steps[i].SpecialKind));
-                _moving.Add(piece);
+                // Checking the token by hand is cheaper than passing it to NextFrameAsync every frame, which
+                // registers a new cancellation callback (and allocates) on each await.
+                await Awaitable.NextFrameAsync();
+                destroyCancellationToken.ThrowIfCancellationRequested();
+                if (generation != _generation)
+                    return false;
+
+                _tweener.Tick(Time.time);
             }
 
-            var elapsed = 0f;
-            while (elapsed < _createSeconds)
+            return generation == _generation;
+        }
+
+        private async Awaitable<bool> AdvanceForAsync(int generation, float seconds)
+        {
+            var until = Time.time + seconds;
+            while (Time.time < until)
             {
                 await Awaitable.NextFrameAsync();
                 destroyCancellationToken.ThrowIfCancellationRequested();
-                elapsed += Time.deltaTime;
+                if (generation != _generation)
+                    return false;
 
-                // A half sine wave: grows to _popScale at the middle, then settles back to normal size.
-                var t = Mathf.Clamp01(elapsed / _createSeconds);
-                var scale = 1f + (_popScale - 1f) * Mathf.Sin(t * Mathf.PI);
-                for (var i = 0; i < _moving.Count; i++)
-                    _moving[i].transform.localScale = new Vector3(scale, scale, 1f);
+                _tweener.Tick(Time.time);
             }
 
-            for (var i = 0; i < _moving.Count; i++)
-                _moving[i].transform.localScale = Vector3.one;
+            return true;
         }
 
         private PieceView CreatePiece(PieceColor color, Vector3 position)
@@ -282,13 +399,10 @@ namespace Game.Runtime.Board
             var elapsed = 0f;
             while (elapsed < seconds)
             {
-                // Checking the token by hand is cheaper than passing it to NextFrameAsync every frame, which
-                // registers a new cancellation callback (and allocates) on each await.
                 await Awaitable.NextFrameAsync();
                 destroyCancellationToken.ThrowIfCancellationRequested();
                 elapsed += Time.deltaTime;
-                var t = Mathf.Clamp01(elapsed / seconds);
-                var eased = 1f - (1f - t) * (1f - t);
+                var eased = BoardMotion.EaseOutQuad(elapsed / seconds);
                 for (var i = 0; i < _moving.Count; i++)
                     _moving[i].transform.position = Vector3.Lerp(_from[i], _to[i], eased);
             }

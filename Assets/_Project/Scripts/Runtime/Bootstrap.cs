@@ -16,6 +16,10 @@ namespace Game.Runtime
         [Tooltip("On: progress is saved to a file in the app's private folder. Off: nothing is saved (a fresh start every run).")]
         [SerializeField] private bool _useFileSave = true;
 
+        [Header("Performance")]
+        [Tooltip("Frames per second the game aims for. On Android Unity defaults to 30 when this is not set, which looks choppy on a 60 or 120 Hz screen.")]
+        [SerializeField, Range(30, 120)] private int _targetFrameRate = 60;
+
         [Header("Economy")]
         [Tooltip("Reward and price numbers (SO_EconomyConfig).")]
         [SerializeField] private EconomyConfig _economyConfig;
@@ -60,6 +64,8 @@ namespace Game.Runtime
                 enabled = false;
                 return;
             }
+
+            Application.targetFrameRate = _targetFrameRate;
 
             Save = _useFileSave ? (ISaveService)new FileSaveService(Application.persistentDataPath) : new NullSaveService();
             Audio = new NullAudioService();

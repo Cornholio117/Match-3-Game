@@ -33,6 +33,7 @@ namespace Game.Runtime.Board
         private bool _isBusy;
         private bool _inputEnabled = true;
         private bool _hammerArmed;
+        private int _introTicket;
 
         /// <summary>
         /// Switches swipes on or off. The app turns them off while a menu is showing, because the board is hidden
@@ -98,6 +99,33 @@ namespace Game.Runtime.Board
                 shockwaveRadius: _shockwaveRadius);
             _boardView.Build(_game.Board);
             GameLog.Info(nameof(BoardController), $"New board, seed {seed}");
+            _ = PlayIntroAsync();
+        }
+
+        // The gems fill the board with a sweep from the left; no move can be played until they have landed.
+        private async Awaitable PlayIntroAsync()
+        {
+            var ticket = ++_introTicket;
+            _isBusy = true;
+
+            try
+            {
+                await _boardView.PlayIntroAsync();
+            }
+            catch (OperationCanceledException)
+            {
+                // The scene is being torn down mid-animation; nothing to do.
+            }
+            catch (Exception exception)
+            {
+                GameLog.Error(nameof(BoardController), exception.ToString());
+            }
+            finally
+            {
+                // A level started meanwhile has its own intro, which owns the flag now.
+                if (ticket == _introTicket)
+                    _isBusy = false;
+            }
         }
 
         private void OnEnable()
