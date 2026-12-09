@@ -50,6 +50,16 @@ Method: a probe walks the app through six scenarios (Main Menu idle, Level Selec
 - **Gameplay draw calls: 68-69 against the budget of 50 (the 64 gems are separate draw calls; SetPass is only 5 to 6 because the SRP Batcher is on).** Turning dynamic batching on in the URP asset did not change it (68). To investigate in week 8 on the device (for example one mesh for the board, or checking why the 2D renderer does not merge the gem sprites).
 - TextMeshPro text uses its own font atlas texture, which cannot go into the sprite atlas, so text and images still alternate between two textures.
 
+### Week 6 motion polish, session 1 (Galaxy S21 FE, development build, `FpsMeter` readout; Editor for allocations)
+
+Method: the `FpsMeter` label counts frames over one second and shows the slowest frame. The "before" build was the same game without the frame rate setting; "after" has the target set and the new board animation. Phone numbers, display set to 60 Hz. The allocation check is the Week 4 probe (6 swap turns, `GC Allocated In Frame`, difference between turn frames and idle frames).
+
+| Date | Change | Metric | Before | After | Notes |
+|---|---|---|---|---|---|
+| 2026-12-09 | `Application.targetFrameRate` = 60 (Android defaults to 30 when unset) | Frame rate, gameplay screen | 30 fps | 60 fps | idle on level 1 |
+| 2026-12-09 | same | Slowest frame in a 1 s window | 33 ms | 17 ms | idle; during 6 played moves every window read 60 fps / 17 ms except one window of 58 fps / 50 ms (a single hitch, not investigated) |
+| 2026-12-09 | Overlapping gem animations (`PieceTweener`), gravity falls, column sweep | GC Alloc / frame during a turn, minus idle (median) | 0 B | 0 B (-10 KB, Editor noise) | no per-frame allocation added |
+
 ### Week 6 hammer turn (`BoardController`, Unity Editor Play mode, `GC Allocated In Frame`, median over frames)
 
 Method: the Week 4 probe, with the turn started by a hammer tap instead of a swipe (6 hammer turns, 240 idle frames first). The number that matters is the difference between turn frames and idle frames. Editor numbers; re-measure on the test device in week 8.

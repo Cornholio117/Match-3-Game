@@ -112,3 +112,13 @@ Format:
 **Decision:** If a level's data cannot be loaded (offline and never downloaded), `LevelSession` logs an error and returns to level select. Levels downloaded before keep working offline from the cache.
 **Why:** Simplest safe behaviour; nothing crashes and no half-built level is shown. A message to the player belongs with the UI art pass.
 **Alternatives considered:** Shipping all levels inside the app and only updating from the server (best for players, planned before a release); an error popup now (UI work postponed by the developer).
+
+## D-Motion1 — Set the frame rate explicitly (2026-12-09)
+**Decision:** `Bootstrap` sets `Application.targetFrameRate` from a serialized setting (60). A development-only `FpsMeter` shows the frame rate and the slowest frame on the gameplay screen.
+**Why:** The phone ran the game at 30 fps because Android's default is 30 when nothing is set, which made every animation look choppy on a 60 or 120 Hz screen. It was found by measuring, not guessing. 120 can be tried later (the setting allows it) at the cost of battery and heat.
+**Alternatives considered:** Fixing the animations first (would have hidden the real cause); leaving the default.
+
+## D-Motion2 — Overlapping animations on a small tween engine, falls under gravity (2026-12-09)
+**Decision:** `PieceTweener` runs many gem animations at once, each with a start time and a length (fall, clear, pop, landing squash). Falls accelerate (position grows with time squared) and take `sqrt(2 * cells / gravity)` seconds, so a long fall is longer but not proportionally. Gems above start falling when 55% of the clear is done, columns start 30 ms apart from the left, and the next wave starts only when everything has landed. The level opens with the same fall, sweeping from the left. The maths is in `Game.Core.Board.BoardMotion` with tests.
+**Why:** The old playback was one block after another, each easing to a full stop (and ease-out is the opposite of gravity), with the same 0.2 s for a 1-cell and a 6-cell fall. That start-stop rhythm is what read as stiff. Keeping waves separate stops a gem being cleared in mid-air.
+**Alternatives considered:** A tweening library (not allowed without asking, and unneeded); overlapping waves too (gems would be matched before landing).
