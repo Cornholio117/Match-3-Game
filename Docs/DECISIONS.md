@@ -132,3 +132,18 @@ Format:
 **Decision:** `FloatingScorePool` (VFX section) holds `FloatingScoreText` objects (prefab in `_Project/Prefabs/`), moves the visible ones in its own `Update`, and switches that `Update` off when none is showing. Text is set with `SetText("+{0}", points)`. Placeholder look: bold gold, default font, no outline, until the UI art pass.
 **Why:** R5.5 (pool anything spawned repeatedly), R5.4 (no idle `Update`), R5.1 (no string per score). An outline would mean changing the shared font material (which the HUD also uses) or one material per text.
 **Alternatives considered:** UI canvas texts (a dynamic canvas rebuild per text, and harder to place over board cells); a particle system with text (awkward for changing numbers).
+
+## D-Select1 — A touched gem glows and breathes; only that gem runs an Update (2026-12-10)
+**Decision:** `BoardInputHandler` raises `PressStarted`/`PressEnded`; `BoardController` selects the gem only when a move could be played now. `PieceView.SetSelected` swaps to the gem's glow sprite (`PieceSet` glow sprites, made from the developer's "with Glow" art and placed to line up exactly with the existing gem sprites), lifts to 1.07x in 0.08 s and breathes between 1.03x and 1.07x once per second. `PieceView.enabled` is true only while selected, so idle gems run no `Update`.
+**Why:** A glow alone is hidden under the finger; a small, stiff motion says "picked up" and fits rock-like gems. R5.4 rules out an `Update` on all 64 gems.
+**Alternatives considered:** A separate glow object behind each gem (more objects and draw calls); a shared driver for the selection (more code for one gem at a time).
+
+## D-Merge1 — The model records which cleared gems merge into a new special gem (2026-12-10)
+**Decision:** `TurnResolver` remembers, per wave, the cells of every match that makes a special gem and records their clears as `BoardStep.ClearInto(color, cell, specialCell)` (`To` = the special's cell, `MergesIntoSpecial`). The view flies those gems into the special's cell (ease-in, shrinking to 40%) over 0.18 s, and the special gets its mark and pops when they arrive (`PieceTweener.AddPop` sets the kind when the pop starts). Plain matches and gems blasted by a firing special still clear in place. Scoring counts every clear the same.
+**Why:** Only the model knows which match made which special; guessing in the view (same colour nearby) would be wrong for crossing matches and cascades. Keeping it in the step list keeps the view free of rules.
+**Alternatives considered:** A separate "merge" step kind (every consumer of Clear steps would need to learn it); inferring merges in the view.
+
+## D-Select2 — Tap to select, tap a neighbour to swap (2026-12-10)
+**Decision:** A selection stays after the finger lifts. `TapSelection` (Game.Core, tested) decides what a tap does: nothing selected selects the gem; the same gem again deselects; a side or up/down neighbour swaps with it; any other gem becomes the selection. Swiping still swaps and clears the selection; with the hammer armed a tap uses the hammer; turning input off, arming the hammer or starting a level clears it. While a gem is selected, pressing another gem does not move the highlight, because that press may be the swap.
+**Why:** The developer wants the highlight to stay (a toggle), and once it stays, tapping the neighbour is the expected way to finish the move in match-3 games; both ways of moving work.
+**Alternatives considered:** Highlight only while pressed (the first version; the developer found it was not what they meant); a sticky highlight with swipes only (a selection with nothing to do).
