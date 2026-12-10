@@ -491,4 +491,11 @@ Development build `Builds/economy_check.apk` (106 s build, 64 MB, built from the
 - **Where each button art went:** HUD Pause; main menu PLAY; level map Back and Shop (round, bottom corners); shop Back (round, bottom-left); pause popup Resume and Level Select; win popup Next Level, Retry and Level Select; lose popup Retry and Level Select. Buy and Hammer keep their placeholder look (see D-UIArt3).
 - **Font:** Lilita One on every text, as a static TMP font asset (see D-Font1).
 - **Verified:** all screens and popups rendered at 1080x2340 in Play mode (nothing overlaps, popups fit their buttons). Console 0 errors, 0 warnings. Phone (development build): holding PLAY showed the pressed art and releasing it opened the map; the HUD Pause button opened the popup; Resume closed it and the screen matched the one before the pause exactly; 60 fps. No code changed, so tests were not re-run.
-- **Open:** art for Buy and Hammer (text that changes); popup panel art (the panels are still flat placeholders); add the font's licence text (OFL.txt) next to the font before release; Restart and Home in the pause popup would need new code (the art exists).
+- **Open:** art for Buy and Hammer (text that changes); popup panel art (the panels are still flat placeholders); Restart and Home in the pause popup would need new code (the art exists).
+
+## Level map nodes and stars, UI session 4 (Week 6)
+- **What changed:** level nodes use the developer's Locked / Unlocked / Current art (175 px); small stars curve under each node; the win popup shows the large star art (150 px). The old lock overlay is switched off (the grey node means locked). See D-UIArt4.
+- **Code:** `PlayerProgress.CurrentLevelIndex`, `LevelNodeState` and the presenter change, `StarArc` (new, Core), `LevelSelectView`, `LevelButtonView` (sprites, arc), `EndPopupView` (star sprites).
+- **Verified:** 624 EditMode tests pass (15 new: the current-level rule, node states in the presenter, star arc positions). Console 0 errors, 0 warnings. Play mode render with fake progress (3 stars, 1 star, current, locked, locked): every state shows its art and the stars curve under each node; win popup shows 2 filled and 1 empty large star. Phone: the map shows the new nodes and arcs; that save has stars on every level, so (by the rule) no node is gold.
+- **Not checked on the phone:** the gold and locked nodes (would need a fresh save).
+- **Correction to session 3:** the font's licence (`UI/Fonts/OFL.txt`) was already in the project and committed with the font; nothing to add.
