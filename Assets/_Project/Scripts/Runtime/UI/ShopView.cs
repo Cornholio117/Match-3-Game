@@ -50,7 +50,7 @@ namespace Game.Runtime.UI
         public void ShowCoins(int coins)
         {
             if (_coinsLabel != null)
-                _coinsLabel.SetText("Coins: {0}", coins);
+                _coinsLabel.SetText("<sprite=0> {0}", coins); // <sprite=0> is the coin icon from the label's TMP sprite asset
         }
 
         public void ShowHammers(int hammers)
@@ -62,7 +62,7 @@ namespace Game.Runtime.UI
         public void ShowHammerPrice(int price)
         {
             if (_priceLabel != null)
-                _priceLabel.SetText("Buy Hammer\n{0} coins", price);
+                _priceLabel.SetText("{0}", price); // the coin is painted on the Buy button, next to this number
         }
 
         public void SetBuyEnabled(bool enabled)

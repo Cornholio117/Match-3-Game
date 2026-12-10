@@ -26,7 +26,7 @@ namespace Game.Runtime.UI
         [Tooltip("Three star images, left to right. Earned stars show the filled sprite, the rest the empty one.")]
         [SerializeField] private Image[] _stars = new Image[0];
 
-        [Tooltip("Shows \"+N coins\" when the level paid coins. Hidden when it paid none.")]
+        [Tooltip("Shows \"+N\" and the coin icon when the level paid coins. Hidden when it paid none.")]
         [SerializeField] private TMP_Text _coinsLabel;
 
         [Header("Star sprites")]
@@ -85,7 +85,7 @@ namespace Game.Runtime.UI
             if (_coinsLabel != null)
             {
                 _coinsLabel.gameObject.SetActive(coinsEarned > 0);
-                _coinsLabel.SetText("+{0} coins", coinsEarned);
+                _coinsLabel.SetText("+{0} <sprite=0>", coinsEarned); // <sprite=0> is the coin icon
             }
 
             if (_nextLevelButton != null)

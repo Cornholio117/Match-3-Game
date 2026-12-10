@@ -20,10 +20,11 @@ namespace Game.Runtime.UI
         }
 
         // SetText with a number argument writes into the text buffer without creating a string (R5.1).
+        // <sprite=0> is the coin icon from the label's TMP sprite asset.
         public void ShowCoins(int coins)
         {
             if (_label != null)
-                _label.SetText("Coins: {0}", coins);
+                _label.SetText("<sprite=0> {0}", coins);
         }
     }
 }

@@ -82,7 +82,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
-  m_MaskInteraction: 0
+  m_MaskInteraction: 1
   m_Sprite: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -107,6 +107,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.Runtime::Game.Runtime.Board.PieceView
   _renderer: {fileID: 1661640316229356509}
   _overlayRenderer: {fileID: 2933874143666127769}
+  _liftSeconds: 0.08
+  _breatheMin: 1.03
+  _breatheMax: 1.07
+  _breatheSeconds: 1
 --- !u!1 &3245807419813199781
 GameObject:
   m_ObjectHideFlags: 0
@@ -187,7 +191,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 1
-  m_MaskInteraction: 0
+  m_MaskInteraction: 1
   m_Sprite: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
