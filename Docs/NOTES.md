@@ -499,3 +499,10 @@ Development build `Builds/economy_check.apk` (106 s build, 64 MB, built from the
 - **Verified:** 624 EditMode tests pass (15 new: the current-level rule, node states in the presenter, star arc positions). Console 0 errors, 0 warnings. Play mode render with fake progress (3 stars, 1 star, current, locked, locked): every state shows its art and the stars curve under each node; win popup shows 2 filled and 1 empty large star. Phone: the map shows the new nodes and arcs; that save has stars on every level, so (by the rule) no node is gold.
 - **Not checked on the phone:** the gold and locked nodes (would need a fresh save).
 - **Correction to session 3:** the font's licence (`UI/Fonts/OFL.txt`) was already in the project and committed with the font; nothing to add.
+
+## Match dust effect (Week 6 polish)
+- **What the player sees:** when gems clear, a puff of rock dust bursts over each match, shaped like it (a long puff for a row, a big one for a cascade or a line blast), tinted by the gem colour, and fades in under a second.
+- **Code and assets:** `MatchAreas` + `MatchAreasTests` (Core), `MatchDust` (Runtime/Effects), `VFX/VFX_MatchDust.prefab`, `VFX/SPR_DustPuff.png`, `Materials/MAT_Dust.mat`, scene object `VFX_MatchDust` after `FloatingScorePool`. Tune in the prefab: particles per gem, padding, rock colour, gem tint, and the particle modules (size, speed, drag, lifetime).
+- **Verified:** 634 EditMode tests pass (10 new). Editor Play mode: a real swap showed dust over the cleared row 0.12 s and 0.3 s after the wave started. Garbage probe over 6 turns: median per frame during turns equals idle (difference 0 B). Phone: dust visible over a cleared green row, tinted green; 60 fps, worst frame 17 ms. Console 0 errors, 0 warnings.
+- **Tuned with the developer:** gem tint 35% -> 55% with more saturated, more distinct gem colours (ice blue no longer greyish); lifetime 0.45-0.75 s -> 0.55-0.9 s. Phone: a red match gave clearly red-orange dust.
+- **Seen while testing (not from this change):** new gems are visible above the board frame's top edge while they fall in; a mask on the board area would hide them.
