@@ -3,6 +3,14 @@ using Game.Core.Level;
 
 namespace Game.Core.UI
 {
+    /// <summary>How a level looks on the map: closed, open, or the next level to beat.</summary>
+    public enum LevelNodeState
+    {
+        Locked,
+        Unlocked,
+        Current
+    }
+
     /// <summary>What the presenter needs from the level select screen: its buttons, and a way to show one level.</summary>
     public interface ILevelSelectView
     {
@@ -10,8 +18,8 @@ namespace Game.Core.UI
         event Action BackClicked;
         event Action ShopClicked;
 
-        /// <summary>Shows one level button: its earned stars (0 to 3) and whether the player may play it.</summary>
-        void ShowLevel(int levelIndex, int stars, bool unlocked);
+        /// <summary>Shows one level button: its earned stars (0 to 3) and its state on the map.</summary>
+        void ShowLevel(int levelIndex, int stars, LevelNodeState state);
     }
 
     /// <summary>
@@ -60,8 +68,17 @@ namespace Game.Core.UI
 
         private void RefreshAll()
         {
+            var current = _player.CurrentLevelIndex;
             for (var i = 0; i < _player.LevelCount; i++)
-                _view.ShowLevel(i, _player.GetStars(i), _player.IsUnlocked(i));
+                _view.ShowLevel(i, _player.GetStars(i), GetState(i, current));
+        }
+
+        private LevelNodeState GetState(int levelIndex, int currentLevelIndex)
+        {
+            if (levelIndex == currentLevelIndex)
+                return LevelNodeState.Current;
+
+            return _player.IsUnlocked(levelIndex) ? LevelNodeState.Unlocked : LevelNodeState.Locked;
         }
 
         private void HandleStarsChanged(int levelIndex)

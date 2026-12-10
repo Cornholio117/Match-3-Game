@@ -169,6 +169,41 @@ namespace Game.Tests.EditMode.Level
         }
 
         [Test]
+        public void CurrentLevelIndex_NewProgress_IsTheFirstLevel()
+        {
+            Assert.That(new PlayerProgress(5).CurrentLevelIndex, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void CurrentLevelIndex_AfterBeatingLevels_IsTheNextLevelToBeat()
+        {
+            var progress = new PlayerProgress(5);
+            progress.RecordResult(0, 3);
+            progress.RecordResult(1, 1);
+
+            Assert.That(progress.CurrentLevelIndex, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void CurrentLevelIndex_EveryLevelHasStars_IsMinusOne()
+        {
+            var progress = new PlayerProgress(3);
+            progress.Restore(new[] { 1, 2, 3 });
+
+            Assert.That(progress.CurrentLevelIndex, Is.EqualTo(-1));
+        }
+
+        [Test]
+        public void CurrentLevelIndex_GapInRestoredStars_IsTheFirstUnlockedLevelWithoutStars()
+        {
+            // A save edited by hand (or from an old version) can skip a level; the first open gap is the one to play.
+            var progress = new PlayerProgress(4);
+            progress.Restore(new[] { 2, 0, 3, 0 });
+
+            Assert.That(progress.CurrentLevelIndex, Is.EqualTo(1));
+        }
+
+        [Test]
         public void InvalidArguments_Throw()
         {
             var progress = new PlayerProgress(5);

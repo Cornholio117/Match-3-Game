@@ -53,10 +53,10 @@ namespace Game.Runtime.UI
                 _shopButton.onClick.RemoveListener(HandleShopButton);
         }
 
-        public void ShowLevel(int levelIndex, int stars, bool unlocked)
+        public void ShowLevel(int levelIndex, int stars, LevelNodeState state)
         {
             if (levelIndex >= 0 && levelIndex < _levelButtons.Length)
-                _levelButtons[levelIndex].Show(levelIndex + 1, stars, unlocked);
+                _levelButtons[levelIndex].Show(levelIndex + 1, stars, state);
         }
 
         private void HandleLevelButton(LevelButtonView button)

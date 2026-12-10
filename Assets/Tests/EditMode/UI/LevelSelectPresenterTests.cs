@@ -14,12 +14,14 @@ namespace Game.Tests.EditMode.UI
             public event Action ShopClicked;
             public readonly int[] Stars = { -1, -1, -1, -1, -1 };
             public readonly bool[] Unlocked = new bool[5];
+            public readonly LevelNodeState[] States = new LevelNodeState[5];
             public int ShowCalls;
 
-            public void ShowLevel(int levelIndex, int stars, bool unlocked)
+            public void ShowLevel(int levelIndex, int stars, LevelNodeState state)
             {
                 Stars[levelIndex] = stars;
-                Unlocked[levelIndex] = unlocked;
+                States[levelIndex] = state;
+                Unlocked[levelIndex] = state != LevelNodeState.Locked;
                 ShowCalls++;
             }
 
@@ -82,6 +84,49 @@ namespace Game.Tests.EditMode.UI
             Assert.That(view.Unlocked[1], Is.True, "one star on level 1 unlocks level 2");
             Assert.That(view.Unlocked[2], Is.False);
             Assert.That(view.Unlocked[4], Is.False);
+        }
+
+        [Test]
+        public void Enable_MarksTheNextLevelToBeatAsCurrent()
+        {
+            var player = new PlayerProgress(5);
+            player.RecordResult(0, 3);
+            player.RecordResult(1, 1);
+            var view = new FakeLevelSelectView();
+
+            new LevelSelectPresenter(player, view, new FakeMenuFlow()).Enable();
+
+            Assert.That(view.States, Is.EqualTo(new[]
+            {
+                LevelNodeState.Unlocked, LevelNodeState.Unlocked, LevelNodeState.Current,
+                LevelNodeState.Locked, LevelNodeState.Locked
+            }));
+        }
+
+        [Test]
+        public void Enable_EveryLevelBeaten_NoLevelIsCurrent()
+        {
+            var player = new PlayerProgress(5);
+            player.Restore(new[] { 1, 1, 1, 1, 1 });
+            var view = new FakeLevelSelectView();
+
+            new LevelSelectPresenter(player, view, new FakeMenuFlow()).Enable();
+
+            Assert.That(view.States, Has.All.EqualTo(LevelNodeState.Unlocked));
+        }
+
+        [Test]
+        public void StarsChanged_MovesCurrentToTheNewlyUnlockedLevel()
+        {
+            var player = new PlayerProgress(5);
+            var view = new FakeLevelSelectView();
+            new LevelSelectPresenter(player, view, new FakeMenuFlow()).Enable();
+            Assert.That(view.States[0], Is.EqualTo(LevelNodeState.Current));
+
+            player.RecordResult(0, 2);
+
+            Assert.That(view.States[0], Is.EqualTo(LevelNodeState.Unlocked));
+            Assert.That(view.States[1], Is.EqualTo(LevelNodeState.Current));
         }
 
         [Test]

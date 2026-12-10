@@ -23,15 +23,15 @@ namespace Game.Runtime.UI
         [Tooltip("The button that starts the next level. Hidden when there is no next level to play.")]
         [SerializeField] private Button _nextLevelButton;
 
-        [Tooltip("Three star images, left to right. Stars earned are tinted with the earned colour, the rest with the empty colour.")]
+        [Tooltip("Three star images, left to right. Earned stars show the filled sprite, the rest the empty one.")]
         [SerializeField] private Image[] _stars = new Image[0];
 
         [Tooltip("Shows \"+N coins\" when the level paid coins. Hidden when it paid none.")]
         [SerializeField] private TMP_Text _coinsLabel;
 
-        [Header("Star colours")]
-        [SerializeField] private Color _earnedColor = new Color(1f, 0.8f, 0.15f, 1f);
-        [SerializeField] private Color _emptyColor = new Color(0.3f, 0.3f, 0.35f, 1f);
+        [Header("Star sprites")]
+        [SerializeField] private Sprite _filledStar;
+        [SerializeField] private Sprite _emptyStar;
 
         public event Action RetryClicked;
         public event Action NextLevelClicked;
@@ -43,7 +43,11 @@ namespace Game.Runtime.UI
             {
                 GameLog.Error(nameof(EndPopupView), $"Missing result label, Retry or Level Select button on {name}");
                 enabled = false;
+                return;
             }
+
+            if (_stars.Length > 0 && (_filledStar == null || _emptyStar == null))
+                GameLog.Error(nameof(EndPopupView), $"Missing filled or empty star sprite on {name}");
         }
 
         private void OnEnable()
@@ -76,7 +80,7 @@ namespace Game.Runtime.UI
             _resultLabel.SetText("Score: {0:0}\nGoal: {1:0} / {2:0}", score, goalProgress, goalAmount);
 
             for (var i = 0; i < _stars.Length; i++)
-                _stars[i].color = i < stars ? _earnedColor : _emptyColor;
+                _stars[i].sprite = i < stars ? _filledStar : _emptyStar;
 
             if (_coinsLabel != null)
             {

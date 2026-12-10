@@ -27,6 +27,24 @@ namespace Game.Core.Level
             }
         }
 
+        /// <summary>
+        /// The next level to beat: the first unlocked level with no stars yet. -1 when every level has stars, so the
+        /// map marks no level as current once the game is finished.
+        /// </summary>
+        public int CurrentLevelIndex
+        {
+            get
+            {
+                for (var i = 0; i < _stars.Length; i++)
+                {
+                    if (_stars[i] == 0 && IsUnlocked(i))
+                        return i;
+                }
+
+                return -1;
+            }
+        }
+
         public PlayerProgress(int levelCount)
         {
             if (levelCount <= 0)
