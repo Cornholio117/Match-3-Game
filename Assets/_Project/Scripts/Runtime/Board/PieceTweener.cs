@@ -16,7 +16,10 @@ namespace Game.Runtime.Board
         Pop = 2,
 
         /// <summary>A short squash when a gem lands.</summary>
-        Squash = 3
+        Squash = 3,
+
+        /// <summary>Flies into a new special gem's cell while shrinking, then returns the gem to the pool.</summary>
+        Merge = 4
     }
 
     /// <summary>
@@ -36,6 +39,9 @@ namespace Game.Runtime.Board
             public float Duration;
             public bool HiddenUntilStart;
             public bool Started;
+            public bool SetsKind;
+            public PieceKind Kind;
+            public Sprite Overlay;
         }
 
         private readonly PiecePool _pool;
@@ -53,6 +59,9 @@ namespace Game.Runtime.Board
 
         /// <summary>How much a landing gem is squashed at its deepest (0.1 is 10% shorter and a little wider).</summary>
         public float SquashDepth { get; set; } = 0.12f;
+
+        /// <summary>How much a merging gem has shrunk when it reaches the special gem (0.6 = 40% of its size left).</summary>
+        public float MergeShrink { get; set; } = 0.6f;
 
         /// <summary>True while any animation has not finished.</summary>
         public bool HasActive => _count > 0;
@@ -90,12 +99,26 @@ namespace Game.Runtime.Board
             };
         }
 
+        /// <summary>
+        /// Schedules the pop of a new special gem. The gem gets its special kind and mark when the pop starts, so it
+        /// changes at the moment the merging gems arrive, not before.
+        /// </summary>
+        public void AddPop(PieceView piece, float start, float duration, PieceKind kind, Sprite overlay)
+        {
+            var position = piece.transform.position;
+            Add(piece, PieceMotion.Pop, position, position, start, duration);
+            ref var tween = ref _tweens[_count - 1];
+            tween.SetsKind = true;
+            tween.Kind = kind;
+            tween.Overlay = overlay;
+        }
+
         /// <summary>Forgets every animation without finishing it (gems that were clearing go back to the pool). Use when the board is rebuilt.</summary>
         public void CancelAll()
         {
             for (var i = 0; i < _count; i++)
             {
-                if (_tweens[i].Motion == PieceMotion.Clear)
+                if (_tweens[i].Motion == PieceMotion.Clear || _tweens[i].Motion == PieceMotion.Merge)
                     _pool.Release(_tweens[i].Piece);
             }
 
@@ -132,6 +155,8 @@ namespace Game.Runtime.Board
                 tween.Started = true;
                 if (tween.HiddenUntilStart)
                     piece.transform.localScale = Vector3.one;
+                if (tween.SetsKind)
+                    piece.SetKind(tween.Kind, tween.Overlay);
             }
 
             var t = elapsed / tween.Duration;
@@ -154,6 +179,20 @@ namespace Game.Runtime.Board
 
                     var clearScale = BoardMotion.ClearScale(t, ClearPeak, ClearGrowShare);
                     piece.transform.localScale = new Vector3(clearScale, clearScale, 1f);
+                    return false;
+
+                case PieceMotion.Merge:
+                    if (t >= 1f)
+                    {
+                        _pool.Release(piece);
+                        return true;
+                    }
+
+                    // Speeds up into the special gem (like being pulled in) and shrinks on the way.
+                    var pull = BoardMotion.EaseInQuad(t);
+                    piece.transform.position = Vector3.Lerp(tween.From, tween.To, pull);
+                    var mergeScale = 1f - MergeShrink * pull;
+                    piece.transform.localScale = new Vector3(mergeScale, mergeScale, 1f);
                     return false;
 
                 case PieceMotion.Pop:

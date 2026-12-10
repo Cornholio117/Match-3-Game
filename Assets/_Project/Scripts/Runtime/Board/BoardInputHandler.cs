@@ -37,6 +37,14 @@ namespace Game.Runtime.Board
         /// <summary>Raised when a finger lifts on a cell without having swiped (a tap). Used by the hammer.</summary>
         public event Action<GridPosition> CellTapped;
 
+        /// <summary>Raised when a finger goes down on a cell (the gem shows it is picked up).</summary>
+        public event Action<GridPosition> PressStarted;
+
+        /// <summary>Raised when that press ends: the finger swiped, lifted, or a popup opened.</summary>
+        public event Action PressEnded;
+
+        private bool _pressed;
+
         private void Awake()
         {
             if (_boardView == null || _camera == null)
@@ -82,6 +90,12 @@ namespace Game.Runtime.Board
             _hasStart = _boardView.TryGetCell(world, out _startCell);
             _startWorld = world;
 
+            if (_hasStart)
+            {
+                _pressed = true;
+                PressStarted?.Invoke(_startCell);
+            }
+
             if (_debugMode)
                 GameLog.Info(nameof(BoardInputHandler), $"down on cell {_startCell} (on board: {_hasStart})");
         }
@@ -95,6 +109,7 @@ namespace Game.Runtime.Board
             if (_popups != null && _popups.IsAnyOpen)
             {
                 _hasStart = false;
+                EndPress();
                 return;
             }
 
@@ -106,6 +121,7 @@ namespace Game.Runtime.Board
                 return;
 
             _hasStart = false;
+            EndPress();
             SwapRequested?.Invoke(_startCell, _startCell.Move(direction));
         }
 
@@ -120,9 +136,19 @@ namespace Game.Runtime.Board
 
             _activeFinger = -1;
             _hasStart = false;
+            EndPress();
 
             if (isTap)
                 CellTapped?.Invoke(cell);
+        }
+
+        private void EndPress()
+        {
+            if (!_pressed)
+                return;
+
+            _pressed = false;
+            PressEnded?.Invoke();
         }
 
         // The board lies on the z = 0 plane; for an orthographic camera this maps a screen point onto it.

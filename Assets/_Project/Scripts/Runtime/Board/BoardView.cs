@@ -48,6 +48,13 @@ namespace Game.Runtime.Board
         [Tooltip("How much a landing gem is squashed at its deepest (0.12 = 12% shorter). 0 turns the squash off: gems are rocks, so they land stiff. Try a small value for softer gems.")]
         [SerializeField, Range(0f, 0.3f)] private float _squashDepth = 0f;
 
+        [Header("Merge into a special gem")]
+        [Tooltip("Seconds for the gems of a 4+ match to fly into the new special gem. Its pop starts when they arrive.")]
+        [SerializeField, Min(0.01f)] private float _mergeSeconds = 0.18f;
+
+        [Tooltip("How much a merging gem shrinks on its way (0.6 = it arrives at 40% of its size).")]
+        [SerializeField, Range(0f, 1f)] private float _mergeShrink = 0.6f;
+
         [Header("New special gem")]
         [Tooltip("Seconds for the pop when a gem turns into a special gem.")]
         [SerializeField, Min(0.01f)] private float _createSeconds = 0.2f;
@@ -71,6 +78,8 @@ namespace Game.Runtime.Board
         private readonly List<Vector3> _to = new List<Vector3>();
 
         private PieceView[,] _pieces;
+        private PieceView _selected;
+        private float _popsStartAt;
         private PieceTweener _tweener;
         private int[] _spawnsInColumn;
         private int _width;
@@ -102,6 +111,7 @@ namespace Game.Runtime.Board
         {
             _generation++;
             _tweener.CancelAll();
+            _selected = null;
             ReleaseAll();
 
             _width = board.Width;
@@ -138,6 +148,28 @@ namespace Game.Runtime.Board
             var local = transform.InverseTransformPoint(world);
             cell = new GridPosition(Mathf.RoundToInt(local.x), Mathf.RoundToInt(local.y));
             return cell.IsInside(_width, _height);
+        }
+
+        /// <summary>Lights up the gem in this cell (the player is touching it). Only one gem is selected at a time.</summary>
+        public void Select(GridPosition cell)
+        {
+            Deselect();
+            if (_pieces == null || !cell.IsInside(_width, _height))
+                return;
+
+            _selected = _pieces[cell.X, cell.Y];
+            if (_selected != null)
+                _selected.SetSelected(true);
+        }
+
+        /// <summary>Returns the selected gem, if any, to normal.</summary>
+        public void Deselect()
+        {
+            if (_selected == null)
+                return;
+
+            _selected.SetSelected(false);
+            _selected = null;
         }
 
         /// <summary>
@@ -252,36 +284,48 @@ namespace Game.Runtime.Board
 
         private void ConfigureTweener()
         {
+            _tweener.MergeShrink = _mergeShrink;
             _tweener.ClearPeak = _clearGrowScale;
             _tweener.ClearGrowShare = _clearGrowShare;
             _tweener.PopPeak = _popScale;
             _tweener.SquashDepth = _squashDepth;
         }
 
+        // Gems of a 4+ match fly into the new special gem; every other cleared gem grows a little and shrinks in place.
         private void ScheduleClears(List<BoardStep> steps, int start, int end)
         {
             var now = Time.time;
+            _popsStartAt = now;
             for (var i = start; i < end; i++)
             {
                 var cell = steps[i].From;
                 var piece = _pieces[cell.X, cell.Y];
                 _pieces[cell.X, cell.Y] = null;
                 var position = piece.transform.position;
-                _tweener.Add(piece, PieceMotion.Clear, position, position, now, _clearSeconds);
+
+                if (steps[i].MergesIntoSpecial)
+                {
+                    _tweener.Add(piece, PieceMotion.Merge, position, CellToWorld(steps[i].To), now, _mergeSeconds);
+                    _popsStartAt = now + _mergeSeconds;
+                }
+                else
+                {
+                    _tweener.Add(piece, PieceMotion.Clear, position, position, now, _clearSeconds);
+                }
             }
         }
 
-        // The gem stays in its cell: it gets its overlay and a short pop so the player notices the new special gem.
+        // The gem stays in its cell. When the merging gems arrive it gets its overlay and a short pop, so the player
+        // sees the match turn into the new special gem.
         private void SchedulePops(List<BoardStep> steps, int start, int end)
         {
-            var now = Time.time;
+            var begin = Mathf.Max(Time.time, _popsStartAt);
             for (var i = start; i < end; i++)
             {
                 var cell = steps[i].From;
                 var piece = _pieces[cell.X, cell.Y];
-                piece.SetKind(steps[i].SpecialKind, _pieceSet.GetOverlay(steps[i].SpecialKind));
-                var position = piece.transform.position;
-                _tweener.Add(piece, PieceMotion.Pop, position, position, now, _createSeconds);
+                var kind = steps[i].SpecialKind;
+                _tweener.AddPop(piece, begin, _createSeconds, kind, _pieceSet.GetOverlay(kind));
             }
         }
 
@@ -376,7 +420,7 @@ namespace Game.Runtime.Board
         private PieceView CreatePiece(PieceColor color, Vector3 position)
         {
             var piece = _pool.Get();
-            piece.SetPiece(color, _pieceSet.GetSprite(color));
+            piece.SetPiece(color, _pieceSet.GetSprite(color), _pieceSet.GetGlowSprite(color));
             piece.transform.position = position;
             return piece;
         }

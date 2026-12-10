@@ -11,6 +11,9 @@ namespace Game.Runtime.Config
         [Tooltip("One sprite per colour, in this order: Green, Blue, Red, Purple, Yellow, White, Pink. Unused colours can stay empty.")]
         [SerializeField] private Sprite[] _sprites = new Sprite[BoardModel.MaxColorCount];
 
+        [Tooltip("The same gems with a glowing rim, in the same order, shown while a gem is touched. Same size and framing as the sprites above.")]
+        [SerializeField] private Sprite[] _glowSprites = new Sprite[BoardModel.MaxColorCount];
+
         [Tooltip("Arrow drawn on a line gem. It points left and right; a vertical line gem shows it turned a quarter.")]
         [SerializeField] private Sprite _lineOverlay;
 
@@ -35,6 +38,16 @@ namespace Game.Runtime.Config
                 default:
                     return null;
             }
+        }
+
+        /// <summary>The glowing version of a colour's sprite, or null if none is assigned.</summary>
+        public Sprite GetGlowSprite(PieceColor color)
+        {
+            var index = (int)color - 1;
+            if (index < 0 || index >= _glowSprites.Length)
+                return null;
+
+            return _glowSprites[index];
         }
 
         /// <summary>The sprite for a colour, or null if none is assigned.</summary>

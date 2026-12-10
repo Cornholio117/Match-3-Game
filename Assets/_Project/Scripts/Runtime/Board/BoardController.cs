@@ -34,6 +34,7 @@ namespace Game.Runtime.Board
         private bool _inputEnabled = true;
         private bool _hammerArmed;
         private int _introTicket;
+        private readonly TapSelection _selection = new TapSelection();
 
         /// <summary>
         /// Switches swipes on or off. The app turns them off while a menu is showing, because the board is hidden
@@ -42,6 +43,8 @@ namespace Game.Runtime.Board
         public void SetInputEnabled(bool enabled)
         {
             _inputEnabled = enabled;
+            if (!enabled)
+                ClearSelection();
         }
 
         /// <summary>
@@ -51,6 +54,8 @@ namespace Game.Runtime.Board
         public void SetHammerArmed(bool armed)
         {
             _hammerArmed = armed;
+            if (armed)
+                ClearSelection();
         }
 
         /// <summary>The level being played; null until StartLevel has been called.</summary>
@@ -103,6 +108,7 @@ namespace Game.Runtime.Board
             var seed = _seed != 0 ? _seed : Environment.TickCount;
             _game = BoardGame.CreateFilled(_level.Width, _level.Height, _level.ColorCount, new SeededRandom(seed),
                 shockwaveRadius: _shockwaveRadius);
+            _selection.Clear();
             _boardView.Build(_game.Board);
             GameLog.Info(nameof(BoardController), $"New board, seed {seed}");
             _ = PlayIntroAsync();
@@ -139,6 +145,8 @@ namespace Game.Runtime.Board
             _input.SwapRequested += HandleSwapRequested;
             _input.CellTapped += HandleCellTapped;
             _boardView.WavePlayed += HandleWavePlayed;
+            _input.PressStarted += HandlePressStarted;
+            _input.PressEnded += HandlePressEnded;
         }
 
         private void OnDisable()
@@ -146,6 +154,8 @@ namespace Game.Runtime.Board
             _input.SwapRequested -= HandleSwapRequested;
             _input.CellTapped -= HandleCellTapped;
             _boardView.WavePlayed -= HandleWavePlayed;
+            _input.PressStarted -= HandlePressStarted;
+            _input.PressEnded -= HandlePressEnded;
         }
 
         private void HandleSwapRequested(GridPosition a, GridPosition b)
@@ -157,7 +167,39 @@ namespace Game.Runtime.Board
             if (!a.IsInside(_level.Width, _level.Height) || !b.IsInside(_level.Width, _level.Height))
                 return;
 
+            // A swipe replaces any tap selection.
+            ClearSelection();
             _ = ResolveSwapAsync(a, b);
+        }
+
+        // Finger down: with nothing selected yet, the touched gem lights up at once as feedback. With a gem already
+        // selected the highlight stays on it, because this press may be the tap that swaps with it.
+        private void HandlePressStarted(GridPosition cell)
+        {
+            if (CanPlay && !_selection.HasSelection)
+                _boardView.Select(cell);
+        }
+
+        // Finger up (or a popup opened): show what is really selected; a tap that follows may change it.
+        private void HandlePressEnded()
+        {
+            ShowSelection();
+        }
+
+        private bool CanPlay => _inputEnabled && !_isBusy && _game != null;
+
+        private void ShowSelection()
+        {
+            if (_selection.HasSelection)
+                _boardView.Select(_selection.Selected);
+            else
+                _boardView.Deselect();
+        }
+
+        private void ClearSelection()
+        {
+            _selection.Clear();
+            _boardView.Deselect();
         }
 
         private void HandleWavePlayed(BoardWave wave)
@@ -165,15 +207,22 @@ namespace Game.Runtime.Board
             WavePlayed?.Invoke(wave);
         }
 
+        // A tap uses the hammer when it is armed; otherwise it selects, deselects or swaps (see TapSelection).
         private void HandleCellTapped(GridPosition cell)
         {
-            if (!_hammerArmed || !_inputEnabled || _isBusy || _game == null)
+            if (!CanPlay || !cell.IsInside(_level.Width, _level.Height))
                 return;
 
-            if (!cell.IsInside(_level.Width, _level.Height))
+            if (_hammerArmed)
+            {
+                _ = ResolveHammerAsync(cell);
                 return;
+            }
 
-            _ = ResolveHammerAsync(cell);
+            var result = _selection.Tap(cell);
+            ShowSelection();
+            if (result.Kind == TapResultKind.Swap)
+                _ = ResolveSwapAsync(result.First, result.Second);
         }
 
         private async Awaitable ResolveHammerAsync(GridPosition cell)

@@ -20,7 +20,10 @@ namespace Game.Core.Board
         /// <summary>The cell involved; for a fall, the cell the gem left.</summary>
         public GridPosition From { get; }
 
-        /// <summary>Where the gem ended up; the same as From for every step except a fall.</summary>
+        /// <summary>
+        /// Where the gem ended up: for a fall, its new cell; for a clear that merges into a new special gem, the cell
+        /// of that special gem; the same as From otherwise.
+        /// </summary>
         public GridPosition To { get; }
 
         private BoardStep(BoardStepKind kind, PieceColor color, PieceKind specialKind, GridPosition from, GridPosition to)
@@ -36,6 +39,15 @@ namespace Game.Core.Board
         {
             return new BoardStep(BoardStepKind.Clear, color, PieceKind.Normal, position, position);
         }
+
+        /// <summary>A gem cleared as part of a match that makes a special gem: it merges into the special gem's cell.</summary>
+        public static BoardStep ClearInto(PieceColor color, GridPosition position, GridPosition specialCell)
+        {
+            return new BoardStep(BoardStepKind.Clear, color, PieceKind.Normal, position, specialCell);
+        }
+
+        /// <summary>True for a clear that merges into a new special gem instead of vanishing where it is.</summary>
+        public bool MergesIntoSpecial => Kind == BoardStepKind.Clear && To != From;
 
         public static BoardStep Fall(PieceColor color, GridPosition from, GridPosition to)
         {

@@ -51,6 +51,7 @@ namespace Game.Core.Board
         private readonly List<Match> _matches = new List<Match>();
         private readonly HashSet<GridPosition> _cells = new HashSet<GridPosition>();
         private readonly HashSet<GridPosition> _protected = new HashSet<GridPosition>();
+        private readonly Dictionary<GridPosition, GridPosition> _mergeTargets = new Dictionary<GridPosition, GridPosition>();
         private readonly HashSet<GridPosition> _fired = new HashSet<GridPosition>();
         private readonly List<GridPosition> _queue = new List<GridPosition>();
         private readonly List<Creation> _creations = new List<Creation>();
@@ -135,6 +136,7 @@ namespace Game.Core.Board
         {
             _creations.Clear();
             _protected.Clear();
+            _mergeTargets.Clear();
             _consumed.Clear();
             for (var i = 0; i < _matches.Count; i++)
                 _consumed.Add(false);
@@ -161,6 +163,8 @@ namespace Game.Core.Board
 
                     _creations.Add(new Creation(shapeCell, _matches[h].Color, PieceKind.Diagonal));
                     _protected.Add(shapeCell);
+                    AddMergeTargets(_matches[h], shapeCell);
+                    AddMergeTargets(_matches[v], shapeCell);
                     _consumed[h] = true;
                     _consumed[v] = true;
                 }
@@ -183,6 +187,19 @@ namespace Game.Core.Board
 
                 _creations.Add(new Creation(cell, match.Color, kind));
                 _protected.Add(cell);
+                AddMergeTargets(match, cell);
+            }
+        }
+
+        // The gems of a match that makes a special gem merge into it (the view flies them into its cell). A gem that
+        // is in two such matches keeps the first one.
+        private void AddMergeTargets(Match match, GridPosition specialCell)
+        {
+            for (var i = 0; i < match.Length; i++)
+            {
+                var cell = match.GetPosition(i);
+                if (cell != specialCell && !_mergeTargets.ContainsKey(cell))
+                    _mergeTargets.Add(cell, specialCell);
             }
         }
 
@@ -520,7 +537,9 @@ namespace Game.Core.Board
         {
             foreach (var cell in _cells)
             {
-                steps.Add(BoardStep.Clear(board.GetPiece(cell), cell));
+                steps.Add(_mergeTargets.TryGetValue(cell, out var specialCell)
+                    ? BoardStep.ClearInto(board.GetPiece(cell), cell, specialCell)
+                    : BoardStep.Clear(board.GetPiece(cell), cell));
                 board.SetPiece(cell, PieceColor.None);
             }
 
