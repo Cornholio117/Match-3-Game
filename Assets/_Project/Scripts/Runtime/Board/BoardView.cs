@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Game.Core.Board;
 using Game.Runtime.Config;
@@ -75,6 +76,12 @@ namespace Game.Runtime.Board
         private int _width;
         private int _height;
 
+        /// <summary>
+        /// Raised when a wave of the turn starts playing (its gems start to clear), with the wave's steps and number.
+        /// The steps belong to the turn's shared list: use them during the call, do not keep them.
+        /// </summary>
+        public event Action<BoardWave> WavePlayed;
+
         // Changes whenever the board is rebuilt, so an animation that is still running for the old board stops.
         private int _generation;
 
@@ -117,6 +124,12 @@ namespace Game.Runtime.Board
         public Vector3 CellToWorld(GridPosition cell)
         {
             return transform.TransformPoint(cell.X, cell.Y, 0f);
+        }
+
+        /// <summary>A board position in cell units (fractions are between cells) in world space.</summary>
+        public Vector3 CellToWorld(float x, float y)
+        {
+            return transform.TransformPoint(x, y, 0f);
         }
 
         /// <summary>Finds the board cell under a world position. False when the position is outside the board.</summary>
@@ -195,6 +208,7 @@ namespace Game.Runtime.Board
             ConfigureTweener();
             var generation = _generation;
             var start = 0;
+            var waveNumber = 0;
 
             while (start < steps.Count)
             {
@@ -210,6 +224,9 @@ namespace Game.Runtime.Board
                             return;
 
                         ScheduleClears(steps, start, end);
+
+                        if (BoardWave.TryRead(steps, start, ++waveNumber, out var wave))
+                            WavePlayed?.Invoke(wave);
 
                         // The gems above start falling while the clear is still finishing.
                         if (!await AdvanceForAsync(generation, _clearSeconds * _fallStartsAt))

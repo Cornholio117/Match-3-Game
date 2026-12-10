@@ -65,6 +65,12 @@ namespace Game.Runtime.Board
         /// <summary>Raised after a hammer turn has finished animating, with its steps (same reuse rule as TurnPlayed).</summary>
         public event Action<List<BoardStep>> HammerPlayed;
 
+        /// <summary>Raised when an accepted turn starts playing: true for a swap (it uses a move), false for the hammer.</summary>
+        public event Action<bool> TurnStarted;
+
+        /// <summary>Raised when each wave of a turn starts playing (see BoardView.WavePlayed).</summary>
+        public event Action<BoardWave> WavePlayed;
+
         private void Awake()
         {
             if (_boardView == null || _input == null)
@@ -132,12 +138,14 @@ namespace Game.Runtime.Board
         {
             _input.SwapRequested += HandleSwapRequested;
             _input.CellTapped += HandleCellTapped;
+            _boardView.WavePlayed += HandleWavePlayed;
         }
 
         private void OnDisable()
         {
             _input.SwapRequested -= HandleSwapRequested;
             _input.CellTapped -= HandleCellTapped;
+            _boardView.WavePlayed -= HandleWavePlayed;
         }
 
         private void HandleSwapRequested(GridPosition a, GridPosition b)
@@ -150,6 +158,11 @@ namespace Game.Runtime.Board
                 return;
 
             _ = ResolveSwapAsync(a, b);
+        }
+
+        private void HandleWavePlayed(BoardWave wave)
+        {
+            WavePlayed?.Invoke(wave);
         }
 
         private void HandleCellTapped(GridPosition cell)
@@ -171,6 +184,7 @@ namespace Game.Runtime.Board
             {
                 if (_game.TryHammer(cell, _steps, out var turn))
                 {
+                    TurnStarted?.Invoke(false);
                     await _boardView.PlayStepsAsync(_steps);
                     HammerPlayed?.Invoke(_steps);
 
@@ -203,6 +217,7 @@ namespace Game.Runtime.Board
 
                 if (outcome.Accepted)
                 {
+                    TurnStarted?.Invoke(true);
                     await _boardView.PlaySwapAsync(a, b);
                     await _boardView.PlayStepsAsync(_steps);
                     TurnPlayed?.Invoke(_steps);

@@ -40,6 +40,26 @@ namespace Game.Core.Level
         }
 
         /// <summary>
+        /// The points of one wave: its cleared gems times its (capped) wave number, plus the bonus for each special gem
+        /// it made. The waves of a turn add up to Calculate for the whole turn.
+        /// </summary>
+        public int PointsForWave(BoardWave wave)
+        {
+            var total = 0;
+            var multiplier = Math.Min(wave.Number, _maxWaveMultiplier);
+            for (var i = wave.Start; i < wave.End; i++)
+            {
+                var kind = wave.Steps[i].Kind;
+                if (kind == BoardStepKind.Clear)
+                    total += _pointsPerGem * multiplier;
+                else if (kind == BoardStepKind.Create)
+                    total += _specialBonus;
+            }
+
+            return total;
+        }
+
+        /// <summary>
         /// A new wave starts at a Clear step that comes right after a Spawn step: the resolver always records a wave
         /// as Clear, Create, Fall, Spawn. Plain loops keep this free of allocations.
         /// </summary>

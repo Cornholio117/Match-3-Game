@@ -8,6 +8,7 @@ using Game.Core.UI;
 using Game.Runtime.Board;
 using Game.Runtime.Config;
 using Game.Runtime.Content;
+using Game.Runtime.Effects;
 using Game.Runtime.UI;
 using UnityEngine;
 
@@ -36,6 +37,9 @@ namespace Game.Runtime.Level
         [Tooltip("Draws the level's background behind the board.")]
         [SerializeField] private LevelBackgroundView _background;
 
+        [Tooltip("Shows a wave's points where its match happened.")]
+        [SerializeField] private FloatingScorePool _floatingScores;
+
         [Header("Levels")]
         [SerializeField] private LevelCatalog _catalog;
 
@@ -52,6 +56,7 @@ namespace Game.Runtime.Level
         private EndPopupPresenter _losePresenter;
         private HammerBooster _hammer;
         private HammerPresenter _hammerPresenter;
+        private ScoreFeedbackPresenter _scoreFeedback;
         private AssetSlot<Sprite> _backgroundSlot;
         private AssetSlot<LevelConfig> _levelSlot;
         private int _startTicket;
@@ -76,7 +81,7 @@ namespace Game.Runtime.Level
 
         private void Awake()
         {
-            if (_bootstrap == null || _board == null || _hud == null || _popups == null || _pausePopup == null || _winPopup == null || _losePopup == null || _hammerButton == null || _background == null
+            if (_bootstrap == null || _board == null || _hud == null || _popups == null || _pausePopup == null || _winPopup == null || _losePopup == null || _hammerButton == null || _background == null || _floatingScores == null
                 || _catalog == null || _catalog.Count == 0)
             {
                 GameLog.Error(nameof(LevelSession), $"Missing board, HUD, popup or level catalog reference on {name}");
@@ -93,6 +98,8 @@ namespace Game.Runtime.Level
         {
             _board.TurnPlayed += HandleTurnPlayed;
             _board.HammerPlayed += HandleHammerPlayed;
+            _board.TurnStarted += HandleTurnStarted;
+            _board.WavePlayed += HandleWavePlayed;
             _backgroundSlot.Changed += HandleBackgroundChanged;
             _pausePresenter.Enable();
         }
@@ -101,6 +108,8 @@ namespace Game.Runtime.Level
         {
             _board.TurnPlayed -= HandleTurnPlayed;
             _board.HammerPlayed -= HandleHammerPlayed;
+            _board.TurnStarted -= HandleTurnStarted;
+            _board.WavePlayed -= HandleWavePlayed;
             _pausePresenter.Disable();
             DisablePresenters();
 
@@ -221,7 +230,10 @@ namespace Game.Runtime.Level
         {
             var stack = _popups.Stack;
 
-            _progress = new LevelProgress(level.GoalType, level.GoalAmount, level.GoalColor, level.Moves, new ScoreRules());
+            // One set of rules for the real count and for the live preview, so they cannot disagree.
+            var rules = new ScoreRules();
+            _progress = new LevelProgress(level.GoalType, level.GoalAmount, level.GoalColor, level.Moves, rules);
+            _scoreFeedback = new ScoreFeedbackPresenter(_progress, rules, _hud, _floatingScores);
             _hudPresenter = new HudPresenter(_progress, _hud);
             _levelEndPresenter = new LevelEndPresenter(_progress, stack, Player, _bootstrap.Wallet, new RewardCalculator(_bootstrap.Economy), _levelIndex);
             _winPresenter = new EndPopupPresenter(_winPopup, stack, PopupId.Win, _progress, _levelEndPresenter, this);
@@ -265,6 +277,7 @@ namespace Game.Runtime.Level
                 return;
 
             _progress.ApplyTurn(steps);
+            _scoreFeedback.EndTurn();
 
             if (_debugMode)
                 GameLog.Info(nameof(LevelSession), $"score {_progress.Score}, moves {_progress.Moves.Remaining}, goal {_progress.GoalProgress}/{_progress.GoalAmount}");
@@ -285,9 +298,23 @@ namespace Game.Runtime.Level
 
             _hammer.TryUse();
             _progress.ApplyTurn(steps, usesMove: false);
+            _scoreFeedback.EndTurn();
 
             if (_debugMode)
                 GameLog.Info(nameof(LevelSession), $"hammer used, score {_progress.Score}, hammers left {_bootstrap.Boosters.Hammers}");
+        }
+
+        // The HUD runs ahead of the model while a turn plays; the turn is counted when it ends.
+        private void HandleTurnStarted(bool usesMove)
+        {
+            if (_progress != null)
+                _scoreFeedback.BeginTurn(usesMove);
+        }
+
+        private void HandleWavePlayed(BoardWave wave)
+        {
+            if (_progress != null)
+                _scoreFeedback.ShowWave(wave);
         }
 
         private void HandleStateChanged(LevelState state)
