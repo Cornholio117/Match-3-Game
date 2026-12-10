@@ -480,3 +480,8 @@ Development build `Builds/economy_check.apk` (106 s build, 64 MB, built from the
 - **Art notes for the developer:** Music Off and Sound Off came cropped like pressed images (no glow, no base); they are aligned to the On images but look "pressed". Re-export them if that is not intended. They are not used yet (audio comes later).
 - **Verified:** every pressed body is the same width as its normal one; a side-by-side sheet showed each pressed button in place and sunk onto its base; no pressed image was clipped. UI atlas: 1 page, 2048x2048, ASTC 4x4, 47 sprites. Console: 0 errors, 0 warnings after the import. No code changed, so tests were not re-run.
 - **Next:** session 2 puts the board frame behind the board; session 3 puts the button art on every screen (Sprite Swap for pressed); session 4 the level map nodes and stars (code: sprites instead of tints).
+
+## Board frame, UI session 2 (Week 6)
+- **What changed:** the board sits in the developer's frame (`BoardFrame` under `BoardView` in `Level.unity`); camera margin 0.5 -> 0.6 so the frame is not cut by the screen edge. See D-UIArt2.
+- **Verified:** Editor Play mode screenshot, zoomed on two corners: gems centred in the painted cells. Phone (Galaxy S21 FE, development build): frame fully on screen, 60 fps, worst frame 17 ms; one swipe played (Moves 12 -> 11, Score 90) and every gem landed in a painted cell, so touch still maps to the right cells. No code changed, so tests were not re-run.
+- **For phone tests:** a board cell (x, y) is now at about pixel (128 + 117.6x, 1630 - 117.6y) on the 1080x2340 phone.
