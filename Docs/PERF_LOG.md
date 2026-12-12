@@ -60,6 +60,15 @@ Method: the `FpsMeter` label counts frames over one second and shows the slowest
 | 2026-12-09 | same | Slowest frame in a 1 s window | 33 ms | 17 ms | idle; during 6 played moves every window read 60 fps / 17 ms except one window of 58 fps / 50 ms (a single hitch, not investigated) |
 | 2026-12-09 | Overlapping gem animations (`PieceTweener`), gravity falls, column sweep | GC Alloc / frame during a turn, minus idle (median) | 0 B | 0 B (-10 KB, Editor noise) | no per-frame allocation added |
 
+### Week 6 match dust (`MatchDust`, Unity Editor Play mode, `GC Allocated In Frame`, median over frames; phone `FpsMeter`)
+
+Method: the Week 4 probe (6 swap turns, 240 idle frames first), run with the dust effect in the scene. The number that matters is the difference between turn frames and idle frames. The effect is one particle system (one draw call), emitted per match area from `BoardView.WavePlayed`. Phone: Galaxy S21 FE, development build, display 60 Hz.
+
+| Date | Change | Metric | Before | After | Notes |
+|---|---|---|---|---|---|
+| 2026-12-10 | One particle system, `Emit` per match area (`MatchAreas` reuses its buffers) | GC Alloc / frame during a turn, minus idle (median) | 0 B | 0 B | idle median 260,450 B and turn median 260,450 B (Editor overhead); `MatchAreasTests` also checks 0 bytes for 100 repeated waves |
+| 2026-12-10 | same | Frame rate and slowest frame while matching on the phone | 60 fps / 17 ms | 60 fps / 17 ms | `FpsMeter` read 60 fps, worst 17 ms with dust on screen |
+
 ### Week 6 hammer turn (`BoardController`, Unity Editor Play mode, `GC Allocated In Frame`, median over frames)
 
 Method: the Week 4 probe, with the turn started by a hammer tap instead of a swipe (6 hammer turns, 240 idle frames first). The number that matters is the difference between turn frames and idle frames. Editor numbers; re-measure on the test device in week 8.
