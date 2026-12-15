@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Game.Core.Board;
 using Game.Runtime.Config;
+using Game.Runtime.Effects;
 using UnityEngine;
 
 namespace Game.Runtime.Board
@@ -17,6 +18,12 @@ namespace Game.Runtime.Board
         [Header("References")]
         [SerializeField] private PiecePool _pool;
         [SerializeField] private PieceSet _pieceSet;
+
+        [Tooltip("The art and timings of the special gems (laser, X, black hole).")]
+        [SerializeField] private SpecialGemSet _specialGems;
+
+        [Tooltip("Plays the idle animations of special gems.")]
+        [SerializeField] private SpecialGemAnimator _specialAnimator;
 
         [Header("Swap")]
         [Tooltip("Seconds for two gems to trade places.")]
@@ -96,9 +103,9 @@ namespace Game.Runtime.Board
 
         private void Awake()
         {
-            if (_pool == null || _pieceSet == null)
+            if (_pool == null || _pieceSet == null || _specialGems == null)
             {
-                GameLog.Error(nameof(BoardView), $"Missing pool or piece set on {name}");
+                GameLog.Error(nameof(BoardView), $"Missing pool, piece set or special gem set on {name}");
                 enabled = false;
                 return;
             }
@@ -125,7 +132,7 @@ namespace Game.Runtime.Board
                 {
                     var position = new GridPosition(x, y);
                     var piece = CreatePiece(board.GetPiece(position), CellToWorld(position));
-                    piece.SetKind(board.GetKind(position), _pieceSet.GetOverlay(board.GetKind(position)));
+                    piece.SetKind(board.GetKind(position), _specialGems.GetOverlay(board.GetKind(position)));
                     _pieces[x, y] = piece;
                 }
             }
@@ -355,7 +362,7 @@ namespace Game.Runtime.Board
                 var cell = steps[i].From;
                 var piece = _pieces[cell.X, cell.Y];
                 var kind = steps[i].SpecialKind;
-                _tweener.AddPop(piece, begin, _createSeconds, kind, _pieceSet.GetOverlay(kind));
+                _tweener.AddPop(piece, begin, _createSeconds, kind, _specialGems.GetOverlay(kind));
             }
         }
 
@@ -450,6 +457,7 @@ namespace Game.Runtime.Board
         private PieceView CreatePiece(PieceColor color, Vector3 position)
         {
             var piece = _pool.Get();
+            piece.Bind(_specialAnimator);
             piece.SetPiece(color, _pieceSet.GetSprite(color), _pieceSet.GetGlowSprite(color));
             piece.transform.position = position;
             return piece;

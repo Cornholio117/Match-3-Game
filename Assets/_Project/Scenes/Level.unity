@@ -6361,6 +6361,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.Runtime::Game.Runtime.Board.BoardView
   _pool: {fileID: 1592184301}
   _pieceSet: {fileID: 11400000, guid: fd7bfb4c837fbe74ea440206363e4751, type: 2}
+  _specialGems: {fileID: 11400000, guid: 1d51a9a657f552849a13097ac5e577f2, type: 2}
+  _specialAnimator: {fileID: 1790709781}
   _swapSeconds: 0.15
   _clearSeconds: 0.15
   _clearGrowScale: 1.15
@@ -13234,6 +13236,54 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1785780821}
   m_CullTransparentMesh: 1
+--- !u!1 &1790709780
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1790709782}
+  - component: {fileID: 1790709781}
+  m_Layer: 0
+  m_Name: SpecialGemAnimator
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1790709781
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1790709780}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be637e0661707cf428333fcfc4abb010, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Runtime::Game.Runtime.Effects.SpecialGemAnimator
+  _set: {fileID: 11400000, guid: 1d51a9a657f552849a13097ac5e577f2, type: 2}
+  _fxPrefab: {fileID: 8050440388558638986, guid: d8f78582e62711147afaf9d1516f6540, type: 3}
+  _prewarmCount: 8
+  _debugMode: 0
+--- !u!4 &1790709782
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1790709780}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1818670701
 GameObject:
   m_ObjectHideFlags: 0
@@ -14902,6 +14952,7 @@ SceneRoots:
   - {fileID: 1520472359}
   - {fileID: 1050846263}
   - {fileID: 936790583}
+  - {fileID: 1790709782}
   - {fileID: 892074233}
   - {fileID: 923837536}
   - {fileID: 322373889}

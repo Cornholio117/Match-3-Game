@@ -1,4 +1,5 @@
 using Game.Core.Board;
+using Game.Runtime.Effects;
 using UnityEngine;
 
 namespace Game.Runtime.Board
@@ -9,7 +10,7 @@ namespace Game.Runtime.Board
         [Header("References")]
         [SerializeField] private SpriteRenderer _renderer;
 
-        [Tooltip("Child renderer drawn on top of the gem to mark a special gem (the line arrow).")]
+        [Tooltip("Child renderer drawn on top of the gem to mark a special gem (the laser, the X, the black hole's ring).")]
         [SerializeField] private SpriteRenderer _overlayRenderer;
 
         [Header("Selected (finger on the gem)")]
@@ -25,12 +26,22 @@ namespace Game.Runtime.Board
         [Tooltip("Seconds for one breath (largest, smallest, largest again).")]
         [SerializeField, Min(0.1f)] private float _breatheSeconds = 1f;
 
+        private SpecialGemAnimator _animator;
         private Sprite _normalSprite;
         private Sprite _glowSprite;
         private float _selectedTime;
 
         public PieceColor Color { get; private set; }
         public PieceKind Kind { get; private set; }
+
+        /// <summary>The overlay renderer, so the animator can change its sprite (the laser's pulse).</summary>
+        public SpriteRenderer Overlay => _overlayRenderer;
+
+        /// <summary>Gives the gem the animator that plays idle animations on special gems. Called when the board creates it.</summary>
+        public void Bind(SpecialGemAnimator animator)
+        {
+            _animator = animator;
+        }
 
         private void Awake()
         {
@@ -89,7 +100,10 @@ namespace Game.Runtime.Board
             transform.localScale = new Vector3(scale, scale, 1f);
         }
 
-        /// <summary>Marks the gem as a special kind (or back to normal). The overlay is turned for a vertical gem.</summary>
+        /// <summary>
+        /// Marks the gem as a special kind (or back to normal) and draws its overlay. The idle animation (a laser pulse,
+        /// the X's bolts, the black hole's spin) is played by the animator while the gem is special.
+        /// </summary>
         public void SetKind(PieceKind kind, Sprite overlay)
         {
             Kind = kind;
@@ -97,7 +111,14 @@ namespace Game.Runtime.Board
             var show = kind != PieceKind.Normal && overlay != null;
             _overlayRenderer.enabled = show;
             _overlayRenderer.sprite = show ? overlay : null;
-            _overlayRenderer.transform.localRotation = Quaternion.Euler(0f, 0f, kind == PieceKind.LineVertical ? 90f : 0f);
+
+            if (_animator == null)
+                return;
+
+            if (show)
+                _animator.Register(this, kind);
+            else
+                _animator.Unregister(this);
         }
 
         public void OnSpawned()

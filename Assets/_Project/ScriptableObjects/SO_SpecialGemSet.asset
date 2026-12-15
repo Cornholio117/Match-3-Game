@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6aaf145b84d585b4da4c551d54ef796a, type: 3}
+  m_Name: SO_SpecialGemSet
+  m_EditorClassIdentifier: Game.Runtime::Game.Runtime.Config.SpecialGemSet
+  _laserHorizontal:
+  - {fileID: 21300000, guid: 5b0cf6148a0c91b40b7202f035abe6de, type: 3}
+  - {fileID: 21300000, guid: 44fcecc7530cf634a923f27b265a3286, type: 3}
+  - {fileID: 21300000, guid: 96a0aa43ce9ec4944bac313e049e39dd, type: 3}
+  - {fileID: 21300000, guid: e6f92a5ac8f00c94f825d1680c2d55a8, type: 3}
+  - {fileID: 21300000, guid: 4afaa726224de084f9d92be4d32c041e, type: 3}
+  - {fileID: 21300000, guid: 8d17d48bd6af0cf4199bc597cdae9c96, type: 3}
+  _laserVertical:
+  - {fileID: 21300000, guid: 6f0ade599cd3fb24188cfe450f617eac, type: 3}
+  - {fileID: 21300000, guid: ea8d90afd236019419151c4b62452b0b, type: 3}
+  - {fileID: 21300000, guid: a68580c94b1943b4f8459811584dec2f, type: 3}
+  - {fileID: 21300000, guid: 02859a8e298f2ef4a9792957b5a12cef, type: 3}
+  - {fileID: 21300000, guid: da73cf4f141766641bce1559f29c2d0e, type: 3}
+  - {fileID: 21300000, guid: e864006eba5fc1a429e9400c3bc36a59, type: 3}
+  _pulseFramesPerSecond: 8
+  _xGem: {fileID: 21300000, guid: 82a3c59965c5f2a4ab8b164a3af416f0, type: 3}
+  _xGemScale: 1.25
+  _xBolts:
+  - {fileID: 21300000, guid: be91c88db54322b4fa97267518929ac2, type: 3}
+  - {fileID: 21300000, guid: 9c93791cd942fb2479ed1d08cf9c5a92, type: 3}
+  - {fileID: 21300000, guid: be540fbed59b060458bfd8bf85a5e4ca, type: 3}
+  - {fileID: 21300000, guid: 9f1d2e5953cc5d9409371dfca0172796, type: 3}
+  - {fileID: 21300000, guid: 8d59939e0253a7242a49dfb36352d500, type: 3}
+  - {fileID: 21300000, guid: 022849e3053f6564697c731d3cdd826e, type: 3}
+  - {fileID: 21300000, guid: 41b4fe7d98e1e454fb6f22ad7e575139, type: 3}
+  - {fileID: 21300000, guid: 12650f52d4649a94493bc82fb82ac1e9, type: 3}
+  _boltGap: {x: 0.2, y: 0.9}
+  _boltSeconds: 0.09
+  _blackHoleRing: {fileID: 21300000, guid: 3384299a0d1ed604cb294711e282eafc, type: 3}
+  _core: {fileID: 21300000, guid: b91774f1728db7945b868dd3cfa12a74, type: 3}
+  _coreDegreesPerSecond: 720
+  _coreOrbitRadius: 0.13
+  _coreWobble: 0.14
+  _coreWobbleLobes: 2
+  _coreSurgeGap: {x: 2.5, y: 6}
+  _coreSurgeSeconds: 0.35
+  _coreSurgeStrength: 0
+  _coreGhostLag: 0.02
+  _coreGhostAlpha: 0.55
+  _lightning:
+  - {fileID: 21300000, guid: 37ae9649dac6c1e4fb6a41f3cf4eec3e, type: 3}
+  - {fileID: 21300000, guid: 501d38a253ae4844e93a1bbe918f5236, type: 3}
+  - {fileID: 21300000, guid: 7af3c576d351787418f96a7b60f02470, type: 3}
+  - {fileID: 21300000, guid: 8489ba6dba643474e94f38b59065e5f8, type: 3}
+  - {fileID: 21300000, guid: b64b9d918c2548746b12030cd54579c1, type: 3}
+  - {fileID: 21300000, guid: e6d847276a7d9cf4b98c17704a48fd2e, type: 3}
+  _lightningGap: {x: 0.3, y: 1.1}
+  _lightningSeconds: 0.12
