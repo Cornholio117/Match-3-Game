@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Game.Core.Board;
 using Game.Core.Common;
 using Game.Runtime.Config;
+using Game.Runtime.Effects;
 using UnityEngine;
 
 namespace Game.Runtime.Board
@@ -16,6 +17,9 @@ namespace Game.Runtime.Board
         [Header("References")]
         [SerializeField] private BoardView _boardView;
         [SerializeField] private BoardInputHandler _input;
+
+        [Tooltip("The pickaxe's swing and impact. Optional: without it the hammer clears at once, as before.")]
+        [SerializeField] private PickaxeStrike _pickaxeStrike;
 
         [Header("Game")]
         [Tooltip("How far a shockwave gem reaches, in cells: 2 clears a 5x5 square, 1 a 3x3 square.")]
@@ -233,6 +237,11 @@ namespace Game.Runtime.Board
             {
                 if (_game.TryHammer(cell, _steps, out var turn))
                 {
+                    // The model has already decided the turn; the swing is only the show. It returns at the hit,
+                    // and the gems start to clear while the impact layers are still fading.
+                    if (_pickaxeStrike != null)
+                        await _pickaxeStrike.PlayAsync(cell);
+
                     TurnStarted?.Invoke(false);
                     await _boardView.PlayStepsAsync(_steps);
                     HammerPlayed?.Invoke(_steps);

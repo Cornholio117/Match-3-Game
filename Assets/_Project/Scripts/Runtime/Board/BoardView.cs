@@ -200,6 +200,36 @@ namespace Game.Runtime.Board
             await AdvanceUntilIdleAsync(generation);
         }
 
+        /// <summary>
+        /// Shoves the gems within radius cells of a hit away from it by distance (in cells) and lets them settle back
+        /// after seconds. It only schedules the motion; the next PlayStepsAsync waits for it to finish before it clears.
+        /// </summary>
+        public void PlayNudge(GridPosition center, int radius, float distance, float seconds)
+        {
+            if (_pieces == null)
+                return;
+
+            ConfigureTweener();
+            var now = Time.time;
+            for (var y = center.Y - radius; y <= center.Y + radius; y++)
+            {
+                for (var x = center.X - radius; x <= center.X + radius; x++)
+                {
+                    var cell = new GridPosition(x, y);
+                    if (!cell.IsInside(_width, _height) || !NudgeMath.InRange(cell, center, radius))
+                        continue;
+
+                    var piece = _pieces[x, y];
+                    if (piece == null)
+                        continue;
+
+                    NudgeMath.Offset(cell, center, distance, out var dx, out var dy);
+                    var from = piece.transform.position;
+                    _tweener.Add(piece, PieceMotion.Nudge, from, from + transform.TransformVector(dx, dy, 0f), now, seconds);
+                }
+            }
+        }
+
         /// <summary>Slides two gems into each other's cell.</summary>
         public async Awaitable PlaySwapAsync(GridPosition a, GridPosition b)
         {

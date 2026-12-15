@@ -13,7 +13,7 @@ namespace Game.Editor.Atlas
 {
     /// <summary>
     /// Rebuilds the game's sprite atlases before every build, so each always matches the sprites in its folder:
-    /// one for the gems and one for the UI. Both ship inside the build (they are needed on every screen).
+    /// one for the gems, one for the UI and one for effects. All ship inside the build (they are needed on every screen).
     /// </summary>
     public sealed class SpriteAtlasPrebuildGenerator : IPreprocessBuildWithReport
     {
@@ -36,12 +36,15 @@ namespace Game.Editor.Atlas
 
         public const string GemAtlasPath = "Assets/_Project/Art/Atlases/SPR_Atlas_Gems.spriteatlasv2";
         public const string UiAtlasPath = "Assets/_Project/Art/Atlases/SPR_Atlas_UI.spriteatlasv2";
+        public const string VfxAtlasPath = "Assets/_Project/Art/Atlases/SPR_Atlas_Vfx.spriteatlasv2";
 
         // Gems are big and detailed (ASTC 6x6 is smaller); UI is small and crisp, so it gets the sharper ASTC 4x4.
         private static readonly AtlasJob[] Jobs =
         {
             new AtlasJob("Assets/_Project/Art/Gems", GemAtlasPath, TextureImporterFormat.ASTC_6x6, TextureImporterFormat.ASTC_4x4),
-            new AtlasJob("Assets/_Project/UI", UiAtlasPath, TextureImporterFormat.ASTC_4x4, TextureImporterFormat.ASTC_4x4)
+            new AtlasJob("Assets/_Project/UI", UiAtlasPath, TextureImporterFormat.ASTC_4x4, TextureImporterFormat.ASTC_4x4),
+            // Effect sprites are drawn additively, so they sit in their own atlas and batch together.
+            new AtlasJob("Assets/_Project/Art/Vfx", VfxAtlasPath, TextureImporterFormat.ASTC_4x4, TextureImporterFormat.ASTC_4x4)
         };
 
         public int callbackOrder => 0;
@@ -119,7 +122,7 @@ namespace Game.Editor.Atlas
             SetPlatformFormat(importer, "Android", job.AndroidFormat);
             SetPlatformFormat(importer, "iPhone", job.IosFormat);
 
-            // Both atlases are needed on every screen, so they ship inside the build.
+            // The atlases are needed on every screen, so they ship inside the build.
             importer.includeInBuild = true;
             importer.SaveAndReimport();
         }

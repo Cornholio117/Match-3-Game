@@ -19,7 +19,10 @@ namespace Game.Runtime.Board
         Squash = 3,
 
         /// <summary>Flies into a new special gem's cell while shrinking, then returns the gem to the pool.</summary>
-        Merge = 4
+        Merge = 4,
+
+        /// <summary>A quick shove away from an impact and back to where it was (gems next to a hit).</summary>
+        Nudge = 5
     }
 
     /// <summary>
@@ -193,6 +196,16 @@ namespace Game.Runtime.Board
                     piece.transform.position = Vector3.Lerp(tween.From, tween.To, pull);
                     var mergeScale = 1f - MergeShrink * pull;
                     piece.transform.localScale = new Vector3(mergeScale, mergeScale, 1f);
+                    return false;
+
+                case PieceMotion.Nudge:
+                    if (t >= 1f)
+                    {
+                        piece.transform.position = tween.From;
+                        return true;
+                    }
+
+                    piece.transform.position = Vector3.Lerp(tween.From, tween.To, BoardMotion.NudgeAmount(t));
                     return false;
 
                 case PieceMotion.Pop:

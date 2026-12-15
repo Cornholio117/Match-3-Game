@@ -137,5 +137,15 @@ namespace Game.Tests.EditMode.Board
         {
             Assert.That(BoardMotion.ColumnDelay(-2, 0.03f), Is.EqualTo(0f));
         }
+
+        [TestCase(0f, 0f)]
+        [TestCase(0.5f, 1f)]
+        [TestCase(1f, 0f)]
+        [TestCase(-1f, 0f)]
+        [TestCase(2f, 0f)]
+        public void NudgeAmount_Time_GoesOutAndBackToRest(float t, float expected)
+        {
+            Assert.That(BoardMotion.NudgeAmount(t), Is.EqualTo(expected).Within(0.0001f));
+        }
     }
 }

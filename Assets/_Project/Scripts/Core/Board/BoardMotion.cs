@@ -53,6 +53,12 @@ namespace Game.Core.Board
             return anticipationPeak * (1f - EaseInQuad((t - anticipationShare) / (1f - anticipationShare)));
         }
 
+        /// <summary>How far a shoved gem has moved, from 0 (at rest) to 1 (furthest, in the middle) and back to 0: a half sine.</summary>
+        public static float NudgeAmount(float t)
+        {
+            return (float)Math.Sin(Clamp01(t) * Math.PI);
+        }
+
         /// <summary>A half sine: 1 grows to peak in the middle and settles back, for the pop of a new special gem.</summary>
         public static float PopScale(float t, float peak)
         {

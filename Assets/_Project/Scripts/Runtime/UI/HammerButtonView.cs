@@ -6,27 +6,41 @@ using UnityEngine.UI;
 
 namespace Game.Runtime.UI
 {
-    /// <summary>The hammer button on the HUD: it shows the hammers owned or "Cancel" while armed. It only reports clicks.</summary>
+    /// <summary>
+    /// The pickaxe button on the HUD: the pickaxe icon with the number owned on a badge. While armed the icon grows, a
+    /// glow shows behind it and a hint asks for a gem to hit; with none left it is greyed out. It only reports clicks.
+    /// </summary>
     public sealed class HammerButtonView : MonoBehaviour, IHammerView
     {
         [Header("References")]
         [SerializeField] private Button _button;
-        [SerializeField] private TMP_Text _label;
 
-        [Tooltip("The image tinted while the hammer is armed.")]
-        [SerializeField] private Image _background;
+        [Tooltip("The pickaxe picture. It is greyed when the player has none left.")]
+        [SerializeField] private Image _icon;
 
-        [Header("Colours")]
-        [SerializeField] private Color _normalColor = new Color(0.2f, 0.49f, 0.65f, 1f);
-        [SerializeField] private Color _armedColor = new Color(0.9f, 0.55f, 0.1f, 1f);
+        [Tooltip("The number of pickaxes owned, on the badge.")]
+        [SerializeField] private TMP_Text _countLabel;
+
+        [Header("Optional")]
+        [Tooltip("Shown behind the icon while armed.")]
+        [SerializeField] private GameObject _armedGlow;
+
+        [Tooltip("Shown while armed, to say what to do next.")]
+        [SerializeField] private TMP_Text _hint;
+
+        [Header("Look")]
+        [SerializeField] private Color _unavailableColor = new Color(0.45f, 0.45f, 0.5f, 1f);
+
+        [Tooltip("How much bigger the icon is while armed.")]
+        [SerializeField, Range(1f, 1.5f)] private float _armedScale = 1.15f;
 
         public event Action Clicked;
 
         private void Awake()
         {
-            if (_button == null || _label == null || _background == null)
+            if (_button == null || _icon == null || _countLabel == null)
             {
-                GameLog.Error(nameof(HammerButtonView), $"Missing button, label or background on {name}");
+                GameLog.Error(nameof(HammerButtonView), $"Missing button, icon or count label on {name}");
                 enabled = false;
             }
         }
@@ -46,12 +60,19 @@ namespace Game.Runtime.UI
         // SetText with a number argument writes into the text buffer without creating a string (R5.1).
         public void Show(int hammers, bool armed, bool interactable)
         {
-            if (_label == null)
+            if (_countLabel == null)
                 return;
 
-            _label.SetText(armed ? "Tap a gem\n(tap to cancel)" : "Hammer: {0}", hammers);
-            _background.color = armed ? _armedColor : _normalColor;
+            _countLabel.SetText("{0}", hammers);
+            _icon.color = interactable || armed ? Color.white : _unavailableColor;
+            _icon.rectTransform.localScale = armed ? new Vector3(_armedScale, _armedScale, 1f) : Vector3.one;
             _button.interactable = interactable;
+
+            if (_armedGlow != null)
+                _armedGlow.SetActive(armed);
+
+            if (_hint != null)
+                _hint.gameObject.SetActive(armed);
         }
 
         private void HandleButton()
