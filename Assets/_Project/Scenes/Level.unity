@@ -9336,7 +9336,7 @@ MonoBehaviour:
   _set: {fileID: 11400000, guid: d66da156d31b32c44acbfba644c47994, type: 2}
   _glintMaterial: {fileID: 2100000, guid: 770067216dbe83344998d492aec9801f, type: 2}
   _sortingOrder: 15
-  _poolSize: 448
+  _poolSize: 640
   _debugMode: 0
 --- !u!4 &1195622806
 Transform:

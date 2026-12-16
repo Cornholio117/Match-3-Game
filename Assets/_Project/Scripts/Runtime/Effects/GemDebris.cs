@@ -30,15 +30,15 @@ namespace Game.Runtime.Effects
         [SerializeField] private BoardView _boardView;
         [SerializeField] private GemDebrisSet _set;
 
-        [Tooltip("Additive material for the glints, so they add light.")]
+        [Tooltip("Additive material for glints and glowing pieces, so they add light.")]
         [SerializeField] private Material _glintMaterial;
 
         [Header("Drawing")]
         [Tooltip("Above the gems, below the special gems' effects.")]
         [SerializeField] private int _sortingOrder = 15;
 
-        [Tooltip("Pieces that can fly at the same time. A full board breaking into six pieces each is 384; beyond the limit no new pieces appear.")]
-        [SerializeField, Min(16)] private int _poolSize = 448;
+        [Tooltip("Pieces that can fly at the same time. A full board breaking at once can ask for more; beyond the limit no new pieces appear.")]
+        [SerializeField, Min(16)] private int _poolSize = 640;
 
         [Header("Debug")]
         [SerializeField] private bool _debugMode;
@@ -103,32 +103,8 @@ namespace Game.Runtime.Effects
             var cellSize = (_boardView.CellToWorld(1f, 0f) - _boardView.CellToWorld(0f, 0f)).magnitude;
             var now = Time.time;
 
-            var shards = entry.Shards;
-            var wanted = shards.Length == 0 ? 0 : byEffect ? entry.ShardsOnHit : entry.ShardsOnMatch;
-            var first = shards.Length == 0 ? 0 : Random.Range(0, shards.Length);
-            for (var n = 0; n < wanted && _count < _particles.Length; n++)
-            {
-                // With fewer pieces than shapes, take shapes from all round the gem rather than neighbours.
-                var step = wanted < shards.Length ? n * shards.Length / wanted : n;
-                var shard = shards[(first + step) % shards.Length];
-                var outward = shard.Offset.sqrMagnitude > 0.0001f ? shard.Offset.normalized : Random.insideUnitCircle.normalized;
-                var direction = (outward + Random.insideUnitCircle * 0.45f).normalized;
-                var velocity = direction * Random.Range(entry.Speed.x, entry.Speed.y);
-                velocity.y += entry.Lift;
-
-                ref var p = ref _particles[_count++];
-                p.Position = center + (Vector3)(shard.Offset * cellSize);
-                p.Velocity = velocity * cellSize;
-                p.Gravity = entry.Gravity * cellSize;
-                p.Angle = 0f;
-                p.Spin = Random.Range(entry.Spin.x, entry.Spin.y) * (Random.value < 0.5f ? -1f : 1f);
-                p.Scale = entry.Size * cellSize;
-                p.Start = now;
-                p.Life = Random.Range(entry.Life.x, entry.Life.y);
-                p.Color = Color.white;
-                p.IsGlint = false;
-                Show(ref p, shard.Sprite, _shardMaterial, _sortingOrder);
-            }
+            Throw(entry.Shards, byEffect, center, cellSize, now);
+            Throw(entry.Bits, byEffect, center, cellSize, now);
 
             if (entry.Glint != null)
             {
@@ -156,6 +132,39 @@ namespace Game.Runtime.Effects
                 GameLog.Info(nameof(GemDebris), $"{color} broke at {cell}, {_count} pieces flying");
         }
 
+        private void Throw(GemDebrisSet.Layer layer, bool byEffect, Vector3 center, float cellSize, float now)
+        {
+            var pieces = layer.Pieces;
+            if (pieces.Length == 0)
+                return;
+
+            var wanted = byEffect ? layer.OnHit : layer.OnMatch;
+            var first = Random.Range(0, pieces.Length);
+            for (var n = 0; n < wanted && _count < _particles.Length; n++)
+            {
+                // With fewer pieces than shapes, take shapes from all round the gem rather than neighbours.
+                var step = wanted < pieces.Length ? n * pieces.Length / wanted : n;
+                var piece = pieces[(first + step) % pieces.Length];
+                var outward = piece.Offset.sqrMagnitude > 0.0001f ? piece.Offset.normalized : Random.insideUnitCircle.normalized;
+                var direction = (outward + Random.insideUnitCircle * 0.45f).normalized;
+                var velocity = direction * Random.Range(layer.Speed.x, layer.Speed.y);
+                velocity.y += layer.Lift;
+
+                ref var p = ref _particles[_count++];
+                p.Position = center + (Vector3)(piece.Offset * cellSize);
+                p.Velocity = velocity * cellSize;
+                p.Gravity = layer.Gravity * cellSize;
+                p.Angle = 0f;
+                p.Spin = Random.Range(layer.Spin.x, layer.Spin.y) * (Random.value < 0.5f ? -1f : 1f);
+                p.Scale = layer.Size * cellSize;
+                p.Start = now + layer.Delay;
+                p.Life = Random.Range(layer.Life.x, layer.Life.y);
+                p.Color = layer.Tint;
+                p.IsGlint = false;
+                Show(ref p, piece.Sprite, layer.Glow ? _glintMaterial : _shardMaterial, layer.Glow ? _sortingOrder + 1 : _sortingOrder);
+            }
+        }
+
         private static void Show(ref Particle p, Sprite sprite, Material material, int sortingOrder)
         {
             var renderer = p.Renderer;
@@ -164,7 +173,7 @@ namespace Game.Runtime.Effects
             renderer.sortingOrder = sortingOrder;
             renderer.color = p.Color;
             renderer.transform.position = p.Position;
-            renderer.transform.localScale = p.IsGlint ? Vector3.zero : new Vector3(p.Scale, p.Scale, 1f);
+            renderer.transform.localScale = p.IsGlint || p.Start > Time.time ? Vector3.zero : new Vector3(p.Scale, p.Scale, 1f);
             renderer.transform.localRotation = Quaternion.Euler(0f, 0f, p.Angle);
             renderer.enabled = true;
         }

@@ -17,38 +17,68 @@ namespace Game.Runtime.Config
             public Vector2 Offset;
         }
 
+        /// <summary>One kind of flying piece: which sprites, how many, and how they fly.</summary>
         [Serializable]
-        public sealed class Entry
+        public sealed class Layer
         {
-            [SerializeField] private PieceColor _color;
-
-            [Header("Pieces")]
-            [SerializeField] private Shard[] _shards = new Shard[0];
+            [SerializeField] private Shard[] _pieces = new Shard[0];
 
             [Tooltip("Pieces thrown when the gem is part of a normal match.")]
-            [SerializeField, Min(0)] private int _shardsOnMatch = 3;
+            [SerializeField, Min(0)] private int _onMatch = 3;
 
             [Tooltip("Pieces thrown when a special gem's effect breaks the gem.")]
-            [SerializeField, Min(0)] private int _shardsOnHit = 6;
+            [SerializeField, Min(0)] private int _onHit = 6;
 
             [Tooltip("Size of a piece relative to its size inside the whole gem.")]
-            [SerializeField, Range(0.2f, 1.5f)] private float _size = 0.75f;
+            [SerializeField, Range(0.1f, 2f)] private float _size = 1f;
 
-            [Header("Flight")]
             [Tooltip("Slowest and fastest a piece leaves the gem, in cells per second.")]
             [SerializeField] private Vector2 _speed = new Vector2(2.2f, 4.5f);
 
             [Tooltip("Extra upward speed at the start, in cells per second, so pieces hop before they fall.")]
             [SerializeField] private float _lift = 1.6f;
 
-            [Tooltip("Downward pull, in cells per second squared.")]
-            [SerializeField, Min(0f)] private float _gravity = 14f;
+            [Tooltip("Downward pull, in cells per second squared. Negative makes pieces drift up, like embers.")]
+            [SerializeField] private float _gravity = 14f;
 
             [Tooltip("Slowest and fastest a piece spins, in degrees per second. The direction is random.")]
             [SerializeField] private Vector2 _spin = new Vector2(240f, 720f);
 
             [Tooltip("Shortest and longest a piece lives, in seconds. It shrinks and fades over the last part.")]
             [SerializeField] private Vector2 _life = new Vector2(0.4f, 0.65f);
+
+            [Tooltip("Seconds after the gem breaks before these pieces appear.")]
+            [SerializeField, Min(0f)] private float _delay;
+
+            [SerializeField] private UnityEngine.Color _tint = UnityEngine.Color.white;
+
+            [Tooltip("Draw the pieces as light (additive), for sparks and embers.")]
+            [SerializeField] private bool _glow;
+
+            public Shard[] Pieces => _pieces;
+            public int OnMatch => _onMatch;
+            public int OnHit => _onHit;
+            public float Size => _size;
+            public Vector2 Speed => _speed;
+            public float Lift => _lift;
+            public float Gravity => _gravity;
+            public Vector2 Spin => _spin;
+            public Vector2 Life => _life;
+            public float Delay => _delay;
+            public UnityEngine.Color Tint => _tint;
+            public bool Glow => _glow;
+        }
+
+        [Serializable]
+        public sealed class Entry
+        {
+            [SerializeField] private PieceColor _color;
+
+            [Tooltip("The big pieces of the gem.")]
+            [SerializeField] private Layer _shards = new Layer();
+
+            [Tooltip("A second kind of piece: loose crystals, splinters, embers. Leave empty for none.")]
+            [SerializeField] private Layer _bits = new Layer();
 
             [Header("Glints")]
             [SerializeField] private Sprite _glint;
@@ -66,15 +96,8 @@ namespace Game.Runtime.Config
             [SerializeField, Min(0.05f)] private float _glintSeconds = 0.32f;
 
             public PieceColor Color => _color;
-            public Shard[] Shards => _shards;
-            public int ShardsOnMatch => _shardsOnMatch;
-            public int ShardsOnHit => _shardsOnHit;
-            public float Size => _size;
-            public Vector2 Speed => _speed;
-            public float Lift => _lift;
-            public float Gravity => _gravity;
-            public Vector2 Spin => _spin;
-            public Vector2 Life => _life;
+            public Layer Shards => _shards;
+            public Layer Bits => _bits;
             public Sprite Glint => _glint;
             public UnityEngine.Color GlintColor => _glintColor;
             public int GlintsOnMatch => _glintsOnMatch;
