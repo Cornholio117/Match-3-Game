@@ -27,6 +27,16 @@ MonoBehaviour:
   - {fileID: 21300000, guid: da73cf4f141766641bce1559f29c2d0e, type: 3}
   - {fileID: 21300000, guid: e864006eba5fc1a429e9400c3bc36a59, type: 3}
   _pulseFramesPerSecond: 8
+  _laserHorizontalOpen: {fileID: 21300000, guid: 98354dc8f2fec3f4787c61f8963a1dc7, type: 3}
+  _laserVerticalOpen: {fileID: 21300000, guid: 303d13d09b3109b42b152adcd9c8fa09, type: 3}
+  _laserBeam: {fileID: 21300000, guid: c32630f2dbb165146a159094cb4528ca, type: 3}
+  _laserWindup: 0.18
+  _laserSecondsPerCell: 0.055
+  _laserHold: 0.66
+  _laserLength: 0.85
+  _laserFadeSeconds: 0.25
+  _laserThickness: 0.5
+  _chainDelay: 0.2
   _xGem: {fileID: 21300000, guid: 82a3c59965c5f2a4ab8b164a3af416f0, type: 3}
   _xGemScale: 1.25
   _xBolts:

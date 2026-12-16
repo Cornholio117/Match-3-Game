@@ -54,6 +54,11 @@ namespace Game.Core.Board
         private readonly Dictionary<GridPosition, GridPosition> _mergeTargets = new Dictionary<GridPosition, GridPosition>();
         private readonly HashSet<GridPosition> _fired = new HashSet<GridPosition>();
         private readonly List<GridPosition> _queue = new List<GridPosition>();
+
+        // For the view: the special gems that fired this wave, in order, and which of them broke each cell.
+        private readonly List<BoardStep> _fireSteps = new List<BoardStep>();
+        private readonly Dictionary<GridPosition, int> _causes = new Dictionary<GridPosition, int>();
+        private int _firing = -1;
         private readonly List<Creation> _creations = new List<Creation>();
         private readonly List<bool> _consumed = new List<bool>();
 
@@ -352,6 +357,9 @@ namespace Game.Core.Board
         {
             _queue.Clear();
             _fired.Clear();
+            _fireSteps.Clear();
+            _causes.Clear();
+            _firing = -1;
 
             var fired = 0;
 
@@ -390,8 +398,7 @@ namespace Game.Core.Board
                     }
                     else
                     {
-                        AddRows(board, center.Y, ThickHalfWidth);
-                        AddColumns(board, center.X, ThickHalfWidth);
+                        AddBeams(board, center, ThickHalfWidth);
                     }
                 }
                 else if (firstIsDiagonal && secondIsDiagonal)
@@ -401,8 +408,7 @@ namespace Game.Core.Board
                 }
                 else
                 {
-                    AddRow(board, center.Y);
-                    AddColumn(board, center.X);
+                    AddBeams(board, center, 0);
 
                     if (firstIsDiagonal || secondIsDiagonal)
                         AddDiagonals(board, center);
@@ -425,6 +431,10 @@ namespace Game.Core.Board
 
                 fired++;
                 var kind = board.GetKind(cell);
+                var cause = _causes.TryGetValue(cell, out var setOffBy) ? setOffBy : -1;
+                _firing = _fireSteps.Count;
+                _fireSteps.Add(BoardStep.Fire(board.GetPiece(cell), kind, cell, cause));
+
                 if (kind == PieceKind.LineHorizontal)
                     AddRow(board, cell.Y);
                 else if (kind == PieceKind.LineVertical)
@@ -473,23 +483,37 @@ namespace Game.Core.Board
                 AddRow(board, y);
         }
 
-        // halfWidth 1 means the row itself plus the rows just above and below: a band 3 wide.
-        private void AddRows(BoardModel board, int y, int halfWidth)
+        // The row and column a combo with a line gem clears, each as a laser beam of its own so the view can draw it.
+        // halfWidth 1 means the row itself plus the rows just above and below (and the same for columns): 3 beams each way.
+        private void AddBeams(BoardModel board, GridPosition center, int halfWidth)
         {
-            for (var row = y - halfWidth; row <= y + halfWidth; row++)
+            for (var row = center.Y - halfWidth; row <= center.Y + halfWidth; row++)
             {
-                if (row >= 0 && row < board.Height)
-                    AddRow(board, row);
+                if (row < 0 || row >= board.Height)
+                    continue;
+
+                BeginBeam(board, PieceKind.LineHorizontal, new GridPosition(center.X, row), center);
+                AddRow(board, row);
             }
+
+            for (var column = center.X - halfWidth; column <= center.X + halfWidth; column++)
+            {
+                if (column < 0 || column >= board.Width)
+                    continue;
+
+                BeginBeam(board, PieceKind.LineVertical, new GridPosition(column, center.Y), center);
+                AddColumn(board, column);
+            }
+
+            _firing = -1;
         }
 
-        private void AddColumns(BoardModel board, int x, int halfWidth)
+        // Only a beam from the swapped gem itself belongs to a gem; the outer beams of a wide combo have no colour.
+        private void BeginBeam(BoardModel board, PieceKind kind, GridPosition origin, GridPosition center)
         {
-            for (var column = x - halfWidth; column <= x + halfWidth; column++)
-            {
-                if (column >= 0 && column < board.Width)
-                    AddColumn(board, column);
-            }
+            var color = origin == center ? board.GetPiece(center) : PieceColor.None;
+            _firing = _fireSteps.Count;
+            _fireSteps.Add(BoardStep.Fire(color, kind, origin));
         }
 
         private void AddRow(BoardModel board, int y)
@@ -529,17 +553,26 @@ namespace Game.Core.Board
             if (board.GetPiece(cell) == PieceColor.None || _protected.Contains(cell))
                 return;
 
-            if (_cells.Add(cell) && board.GetKind(cell) != PieceKind.Normal)
+            if (!_cells.Add(cell))
+                return;
+
+            if (_firing >= 0)
+                _causes[cell] = _firing;
+
+            if (board.GetKind(cell) != PieceKind.Normal)
                 _queue.Add(cell);
         }
 
         private int ClearCells(BoardModel board, List<BoardStep> steps)
         {
+            steps.AddRange(_fireSteps);
+
             foreach (var cell in _cells)
             {
+                var cause = _causes.TryGetValue(cell, out var brokenBy) ? brokenBy : -1;
                 steps.Add(_mergeTargets.TryGetValue(cell, out var specialCell)
                     ? BoardStep.ClearInto(board.GetPiece(cell), cell, specialCell)
-                    : BoardStep.Clear(board.GetPiece(cell), cell));
+                    : BoardStep.Clear(board.GetPiece(cell), cell, cause));
                 board.SetPiece(cell, PieceColor.None);
             }
 

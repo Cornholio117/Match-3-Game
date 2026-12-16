@@ -3086,6 +3086,55 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 567290136}
   m_CullTransparentMesh: 1
+--- !u!1 &579995954
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 579995956}
+  - component: {fileID: 579995955}
+  m_Layer: 0
+  m_Name: LaserBeams
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &579995955
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 579995954}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4889a64f66f68cb468385e5c24d437f0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Runtime::Game.Runtime.Effects.LaserBeams
+  _set: {fileID: 11400000, guid: 1d51a9a657f552849a13097ac5e577f2, type: 2}
+  _material: {fileID: 2100000, guid: 770067216dbe83344998d492aec9801f, type: 2}
+  _sortingOrder: 22
+  _poolSize: 16
+  _debugMode: 0
+--- !u!4 &579995956
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 579995954}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &587127410
 GameObject:
   m_ObjectHideFlags: 0
@@ -6363,7 +6412,11 @@ MonoBehaviour:
   _pieceSet: {fileID: 11400000, guid: fd7bfb4c837fbe74ea440206363e4751, type: 2}
   _specialGems: {fileID: 11400000, guid: 1d51a9a657f552849a13097ac5e577f2, type: 2}
   _specialAnimator: {fileID: 1790709781}
+  _laserBeams: {fileID: 579995955}
   _swapSeconds: 0.15
+  _refuseOutSeconds: 0.28
+  _refuseHoldSeconds: 0.06
+  _refuseBackSeconds: 0.34
   _clearSeconds: 0.15
   _clearGrowScale: 1.15
   _clearGrowShare: 0.3
@@ -14953,6 +15006,7 @@ SceneRoots:
   - {fileID: 1050846263}
   - {fileID: 936790583}
   - {fileID: 1790709782}
+  - {fileID: 579995956}
   - {fileID: 892074233}
   - {fileID: 923837536}
   - {fileID: 322373889}

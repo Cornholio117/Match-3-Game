@@ -20,6 +20,38 @@ namespace Game.Runtime.Config
         [Tooltip("How fast the laser pulses, in frames per second.")]
         [SerializeField, Min(0f)] private float _pulseFramesPerSecond = 8f;
 
+        [Header("Laser firing")]
+        [Tooltip("The empty capsule shown while a horizontal laser fires (the beam has left it).")]
+        [SerializeField] private Sprite _laserHorizontalOpen;
+
+        [Tooltip("The empty capsule shown while a vertical laser fires.")]
+        [SerializeField] private Sprite _laserVerticalOpen;
+
+        [Tooltip("The long beam, a sprite with its glowing ends as 9-slice borders so it can stretch to any length.")]
+        [SerializeField] private Sprite _laserBeam;
+
+        [Tooltip("Seconds from ignition until the beam starts to shoot out.")]
+        [SerializeField, Min(0f)] private float _laserWindup = 0.18f;
+
+        [Tooltip("Seconds the beam takes to cross one cell. Gems break as it reaches them.")]
+        [SerializeField, Min(0f)] private float _laserSecondsPerCell = 0.055f;
+
+        [Tooltip("Seconds from ignition until the empty capsule itself breaks.")]
+        [SerializeField, Min(0f)] private float _laserHold = 0.66f;
+
+        [Tooltip("Seconds from ignition until the beam has completely faded. Gems above wait this long before they fall.")]
+        [SerializeField, Min(0.05f)] private float _laserLength = 0.85f;
+
+        [Tooltip("Seconds at the end over which the beam thins and fades out.")]
+        [SerializeField, Min(0.01f)] private float _laserFadeSeconds = 0.25f;
+
+        [Tooltip("Height of the beam including its glow, in cells.")]
+        [SerializeField, Min(0.05f)] private float _laserThickness = 0.5f;
+
+        [Header("Chain reactions")]
+        [Tooltip("Seconds between a special gem being hit by another one and igniting itself, so the chain can be followed.")]
+        [SerializeField, Min(0f)] private float _chainDelay = 0.2f;
+
         [Header("X gem (diagonal gem)")]
         [Tooltip("The four tesla coils.")]
         [SerializeField] private Sprite _xGem;
@@ -82,6 +114,28 @@ namespace Game.Runtime.Config
         public Sprite[] LaserHorizontal => _laserHorizontal;
         public Sprite[] LaserVertical => _laserVertical;
         public float PulseFramesPerSecond => _pulseFramesPerSecond;
+        public Sprite LaserBeam => _laserBeam;
+        public float LaserFadeSeconds => _laserFadeSeconds;
+        public float LaserThickness => _laserThickness;
+        public FireTiming LaserTiming => new FireTiming(_laserWindup, _laserSecondsPerCell, _laserHold, _laserLength);
+
+        // The X gem and the black hole get their effects (and timings) later; until then they fire instantly.
+        public FireTimings FireTimings => new FireTimings(LaserTiming, default, default, _chainDelay);
+
+        /// <summary>The sprite a special gem shows while it fires.</summary>
+        public Sprite GetFiringOverlay(PieceKind kind)
+        {
+            switch (kind)
+            {
+                case PieceKind.LineHorizontal:
+                    return _laserHorizontalOpen;
+                case PieceKind.LineVertical:
+                    return _laserVerticalOpen;
+                default:
+                    return GetOverlay(kind);
+            }
+        }
+
         public float XGemScale => _xGemScale;
         public Sprite[] XBolts => _xBolts;
         public Vector2 BoltGap => _boltGap;

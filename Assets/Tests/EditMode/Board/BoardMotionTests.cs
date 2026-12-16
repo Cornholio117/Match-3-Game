@@ -147,5 +147,17 @@ namespace Game.Tests.EditMode.Board
         {
             Assert.That(BoardMotion.NudgeAmount(t), Is.EqualTo(expected).Within(0.0001f));
         }
+
+        [TestCase(0f, 0f)]
+        [TestCase(0.25f, 0.146447f)]
+        [TestCase(0.5f, 0.5f)]
+        [TestCase(0.75f, 0.853553f)]
+        [TestCase(1f, 1f)]
+        [TestCase(-1f, 0f)]
+        [TestCase(2f, 1f)]
+        public void EaseInOutSine_Time_StartsGentlyAndEndsGently(float t, float expected)
+        {
+            Assert.That(BoardMotion.EaseInOutSine(t), Is.EqualTo(expected).Within(0.0001f));
+        }
     }
 }

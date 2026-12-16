@@ -121,6 +121,16 @@ namespace Game.Runtime.Board
                 _animator.Unregister(this);
         }
 
+        /// <summary>Shows the gem in its firing look (an empty laser capsule) and stops its idle animation.</summary>
+        public void ShowFiring(Sprite overlay)
+        {
+            if (_animator != null)
+                _animator.Unregister(this);
+
+            _overlayRenderer.enabled = overlay != null;
+            _overlayRenderer.sprite = overlay;
+        }
+
         public void OnSpawned()
         {
             // A reused gem may have been shrunk by the clear animation or marked special, so reset everything visual.

@@ -73,6 +73,10 @@ namespace Game.Core.Level
             {
                 var kind = steps[i].Kind;
 
+                // A wave may open with Fire steps. They score nothing and must not hide the Spawn before them.
+                if (kind == BoardStepKind.Fire)
+                    continue;
+
                 if (kind == BoardStepKind.Clear)
                 {
                     if (previousWasSpawn)

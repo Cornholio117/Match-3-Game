@@ -53,6 +53,13 @@ namespace Game.Core.Board
             return anticipationPeak * (1f - EaseInQuad((t - anticipationShare) / (1f - anticipationShare)));
         }
 
+        /// <summary>Starts gently, moves, and arrives gently: for a swap that is refused, which should feel unhurried.</summary>
+        public static float EaseInOutSine(float t)
+        {
+            t = Clamp01(t);
+            return (float)(0.5 - 0.5 * Math.Cos(t * Math.PI));
+        }
+
         /// <summary>How far a shoved gem has moved, from 0 (at rest) to 1 (furthest, in the middle) and back to 0: a half sine.</summary>
         public static float NudgeAmount(float t)
         {

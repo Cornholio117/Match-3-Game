@@ -64,7 +64,7 @@ namespace Game.Core.Board
             // Each cleared cell still marked starts a new area; filling it unmarks every cell it reaches.
             for (var i = wave.Start; i < wave.End; i++)
             {
-                if (steps[i].Kind != BoardStepKind.Clear)
+                if (!BreaksNow(steps[i]))
                     continue;
 
                 var start = Index(steps[i].From.X, steps[i].From.Y);
@@ -128,7 +128,7 @@ namespace Game.Core.Board
         {
             for (var i = start; i < end; i++)
             {
-                if (steps[i].Kind != BoardStepKind.Clear)
+                if (!BreaksNow(steps[i]))
                     continue;
 
                 var index = Index(steps[i].From.X, steps[i].From.Y);
@@ -143,7 +143,7 @@ namespace Game.Core.Board
             int maxX = 0, maxY = 0;
             for (var i = start; i < end; i++)
             {
-                if (steps[i].Kind != BoardStepKind.Clear) continue;
+                if (!BreaksNow(steps[i])) continue;
                 if (steps[i].From.X > maxX) maxX = steps[i].From.X;
                 if (steps[i].From.Y > maxY) maxY = steps[i].From.Y;
             }
@@ -159,6 +159,9 @@ namespace Game.Core.Board
             _colors = new PieceColor[newWidth * newHeight];
             _stack = new int[newWidth * newHeight];
         }
+
+        // Gems a special gem breaks go later, one by one as its effect reaches them, so they are not part of an area.
+        private static bool BreaksNow(BoardStep step) => step.Kind == BoardStepKind.Clear && step.Cause < 0;
 
         private int Index(int x, int y) => y * _width + x;
     }

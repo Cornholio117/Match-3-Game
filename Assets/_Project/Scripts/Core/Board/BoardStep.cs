@@ -5,7 +5,10 @@ namespace Game.Core.Board
         Clear,
         Fall,
         Spawn,
-        Create
+        Create,
+
+        /// <summary>A special gem fires. Recorded before the Clear steps of its wave; it changes nothing on the board itself.</summary>
+        Fire
     }
 
     /// <summary>One thing that happened to the board during a turn, so a view can play it back as an animation.</summary>
@@ -14,7 +17,7 @@ namespace Game.Core.Board
         public BoardStepKind Kind { get; }
         public PieceColor Color { get; }
 
-        /// <summary>For a Create step, the special kind the gem became; Normal for every other step.</summary>
+        /// <summary>For a Create step, the special kind the gem became; for a Fire step, the kind that fired; Normal otherwise.</summary>
         public PieceKind SpecialKind { get; }
 
         /// <summary>The cell involved; for a fall, the cell the gem left.</summary>
@@ -26,8 +29,18 @@ namespace Game.Core.Board
         /// </summary>
         public GridPosition To { get; }
 
-        private BoardStep(BoardStepKind kind, PieceColor color, PieceKind specialKind, GridPosition from, GridPosition to)
+        // Stored plus one, so that a default struct reads as "no cause".
+        private readonly int _causePlusOne;
+
+        /// <summary>
+        /// Which special gem did this, as the position of its Fire step among the wave's Fire steps (0 is the first):
+        /// for a Clear, the special that broke the gem; for a Fire, the special that set this one off. -1 when none did.
+        /// </summary>
+        public int Cause => _causePlusOne - 1;
+
+        private BoardStep(BoardStepKind kind, PieceColor color, PieceKind specialKind, GridPosition from, GridPosition to, int cause = -1)
         {
+            _causePlusOne = cause + 1;
             Kind = kind;
             Color = color;
             SpecialKind = specialKind;
@@ -35,9 +48,15 @@ namespace Game.Core.Board
             To = to;
         }
 
-        public static BoardStep Clear(PieceColor color, GridPosition position)
+        public static BoardStep Clear(PieceColor color, GridPosition position, int cause = -1)
         {
-            return new BoardStep(BoardStepKind.Clear, color, PieceKind.Normal, position, position);
+            return new BoardStep(BoardStepKind.Clear, color, PieceKind.Normal, position, position, cause);
+        }
+
+        /// <summary>The special gem at position fires. cause is the Fire that set it off, or -1 if it was matched.</summary>
+        public static BoardStep Fire(PieceColor color, PieceKind specialKind, GridPosition position, int cause = -1)
+        {
+            return new BoardStep(BoardStepKind.Fire, color, specialKind, position, position, cause);
         }
 
         /// <summary>A gem cleared as part of a match that makes a special gem: it merges into the special gem's cell.</summary>

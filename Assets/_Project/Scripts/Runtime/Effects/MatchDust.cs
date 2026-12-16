@@ -57,42 +57,56 @@ namespace Game.Runtime.Effects
 
         private void OnEnable()
         {
-            if (_boardView != null)
-                _boardView.WavePlayed += HandleWavePlayed;
+            if (_boardView == null)
+                return;
+
+            _boardView.WavePlayed += HandleWavePlayed;
+            _boardView.GemBroke += HandleGemBroke;
         }
 
         private void OnDisable()
         {
-            if (_boardView != null)
-                _boardView.WavePlayed -= HandleWavePlayed;
+            if (_boardView == null)
+                return;
+
+            _boardView.WavePlayed -= HandleWavePlayed;
+            _boardView.GemBroke -= HandleGemBroke;
+        }
+
+        // A gem broken by a special gem's effect gets its own puff, at the moment it breaks.
+        private void HandleGemBroke(GridPosition cell, PieceColor color)
+        {
+            Burst(new MatchArea(cell.X, cell.Y, cell.X, cell.Y, 1, color));
         }
 
         private void HandleWavePlayed(BoardWave wave)
         {
             var count = _finder.Find(wave, _areas);
-            var origin = _boardView.CellToWorld(0f, 0f);
-            var cellSize = (_boardView.CellToWorld(1f, 0f) - origin).magnitude;
-            var shape = _particles.shape;
-
             for (var i = 0; i < count; i++)
             {
                 var area = _areas[i];
-
-                // Move and stretch the emitter onto this match, then burst; the next match moves it again.
-                var center = _boardView.CellToWorld(area.CenterX, area.CenterY);
-                shape.position = transform.InverseTransformPoint(center);
-                shape.scale = new Vector3((area.Width + _padding * 2f) * cellSize, (area.Height + _padding * 2f) * cellSize, 1f);
-
-                var emit = new ParticleSystem.EmitParams
-                {
-                    applyShapeToPosition = true,
-                    startColor = GetDustColor(area.MainColor)
-                };
-                _particles.Emit(emit, area.CellCount * _particlesPerGem);
+                Burst(area);
 
                 if (_debugMode)
                     GameLog.Info(nameof(MatchDust), $"wave {wave.Number}: {area.Width}x{area.Height} at ({area.CenterX}, {area.CenterY}), {area.CellCount} gems");
             }
+        }
+
+        // Moves and stretches the emitter onto an area, then bursts; the next area moves it again.
+        private void Burst(MatchArea area)
+        {
+            var origin = _boardView.CellToWorld(0f, 0f);
+            var cellSize = (_boardView.CellToWorld(1f, 0f) - origin).magnitude;
+            var shape = _particles.shape;
+            shape.position = transform.InverseTransformPoint(_boardView.CellToWorld(area.CenterX, area.CenterY));
+            shape.scale = new Vector3((area.Width + _padding * 2f) * cellSize, (area.Height + _padding * 2f) * cellSize, 1f);
+
+            var emit = new ParticleSystem.EmitParams
+            {
+                applyShapeToPosition = true,
+                startColor = GetDustColor(area.MainColor)
+            };
+            _particles.Emit(emit, area.CellCount * _particlesPerGem);
         }
 
         private Color GetDustColor(PieceColor color)

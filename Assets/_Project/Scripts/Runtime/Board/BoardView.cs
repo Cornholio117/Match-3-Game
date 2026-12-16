@@ -25,9 +25,22 @@ namespace Game.Runtime.Board
         [Tooltip("Plays the idle animations of special gems.")]
         [SerializeField] private SpecialGemAnimator _specialAnimator;
 
+        [Tooltip("Draws the beams of laser gems that fire.")]
+        [SerializeField] private LaserBeams _laserBeams;
+
         [Header("Swap")]
         [Tooltip("Seconds for two gems to trade places.")]
         [SerializeField, Min(0.01f)] private float _swapSeconds = 0.15f;
+
+        [Header("Refused swap")]
+        [Tooltip("Seconds for two gems to slide toward each other's cell when the swap makes no match. It eases in and out.")]
+        [SerializeField, Min(0.01f)] private float _refuseOutSeconds = 0.28f;
+
+        [Tooltip("Seconds the gems rest in the other cell before they come back: the beat where the 'no' registers.")]
+        [SerializeField, Min(0f)] private float _refuseHoldSeconds = 0.06f;
+
+        [Tooltip("Seconds for the gems to slide back home, easing in and out.")]
+        [SerializeField, Min(0.01f)] private float _refuseBackSeconds = 0.34f;
 
         [Header("Clear")]
         [Tooltip("Seconds for cleared gems to grow a little and then shrink away.")]
@@ -84,6 +97,16 @@ namespace Game.Runtime.Board
         private readonly List<Vector3> _from = new List<Vector3>();
         private readonly List<Vector3> _to = new List<Vector3>();
 
+        // Gems that a special gem will break later in the wave, so effects (dust) can react at that moment.
+        private struct PendingBreak
+        {
+            public float Time;
+            public GridPosition Cell;
+            public PieceColor Color;
+        }
+
+        private readonly FireTimeline _timeline = new FireTimeline();
+        private readonly List<PendingBreak> _pendingBreaks = new List<PendingBreak>();
         private PieceView[,] _pieces;
         private PieceView _selected;
         private float _popsStartAt;
@@ -97,6 +120,9 @@ namespace Game.Runtime.Board
         /// The steps belong to the turn's shared list: use them during the call, do not keep them.
         /// </summary>
         public event Action<BoardWave> WavePlayed;
+
+        /// <summary>Raised when a gem broken by a special gem's effect actually breaks, which is later than its wave's start.</summary>
+        public event Action<GridPosition, PieceColor> GemBroke;
 
         // Changes whenever the board is rebuilt, so an animation that is still running for the old board stops.
         private int _generation;
@@ -118,6 +144,9 @@ namespace Game.Runtime.Board
         {
             _generation++;
             _tweener.CancelAll();
+            _pendingBreaks.Clear();
+            if (_laserBeams != null)
+                _laserBeams.CancelAll();
             _selected = null;
             ReleaseAll();
 
@@ -260,12 +289,17 @@ namespace Game.Runtime.Board
             BeginMoves();
             AddMove(first, CellToWorld(b));
             AddMove(second, CellToWorld(a));
-            await RunMovesAsync(_swapSeconds * 0.5f);
+            await RunMovesAsync(_refuseOutSeconds, gentle: true);
+
+            // Nothing is queued to move, so this only waits.
+            BeginMoves();
+            if (_refuseHoldSeconds > 0f)
+                await RunMovesAsync(_refuseHoldSeconds);
 
             BeginMoves();
             AddMove(first, CellToWorld(a));
             AddMove(second, CellToWorld(b));
-            await RunMovesAsync(_swapSeconds * 0.5f);
+            await RunMovesAsync(_refuseBackSeconds, gentle: true);
         }
 
         /// <summary>
@@ -283,22 +317,38 @@ namespace Game.Runtime.Board
             {
                 var kind = steps[start].Kind;
                 var end = start;
-                while (end < steps.Count && steps[end].Kind == kind)
-                    end++;
+                if (kind == BoardStepKind.Fire || kind == BoardStepKind.Clear)
+                {
+                    // One wave: the special gems that fire in it (if any), then every gem it clears.
+                    while (end < steps.Count && steps[end].Kind == BoardStepKind.Fire)
+                        end++;
+                    while (end < steps.Count && steps[end].Kind == BoardStepKind.Clear)
+                        end++;
+                }
+                else
+                {
+                    while (end < steps.Count && steps[end].Kind == kind)
+                        end++;
+                }
 
                 switch (kind)
                 {
+                    case BoardStepKind.Fire:
                     case BoardStepKind.Clear:
                         if (!await AdvanceUntilIdleAsync(generation))
                             return;
 
-                        ScheduleClears(steps, start, end);
+                        _timeline.Build(steps, start, end, _specialGems.FireTimings);
+                        ScheduleEffects(steps, start);
+                        var lastBreak = ScheduleClears(steps, start + _timeline.FireCount, end);
 
                         if (BoardWave.TryRead(steps, start, ++waveNumber, out var wave))
                             WavePlayed?.Invoke(wave);
 
-                        // The gems above start falling while the clear is still finishing.
-                        if (!await AdvanceForAsync(generation, _clearSeconds * _fallStartsAt))
+                        // The gems above start falling while the last clear is still finishing, but never before
+                        // every special gem's effect has played out.
+                        var wait = Mathf.Max(lastBreak + _clearSeconds * _fallStartsAt, _timeline.Duration);
+                        if (!await AdvanceForAsync(generation, wait))
                             return;
 
                         break;
@@ -328,10 +378,34 @@ namespace Game.Runtime.Board
             _tweener.SquashDepth = _squashDepth;
         }
 
-        // Gems of a 4+ match fly into the new special gem; every other cleared gem grows a little and shrinks in place.
-        private void ScheduleClears(List<BoardStep> steps, int start, int end)
+        // Starts the effect of every special gem that fires in the wave, each at its ignition time.
+        private void ScheduleEffects(List<BoardStep> steps, int start)
+        {
+            if (_laserBeams == null)
+                return;
+
+            var now = Time.time;
+            for (var f = 0; f < _timeline.FireCount; f++)
+            {
+                var fire = steps[start + f];
+                var cell = fire.From;
+                var piece = _pieces[cell.X, cell.Y];
+                var at = now + _timeline.GetFireTime(f);
+
+                // A beam reaches to the outer edge of the last cell on each side.
+                if (fire.SpecialKind == PieceKind.LineHorizontal)
+                    _laserBeams.Play(piece, fire.SpecialKind, CellToWorld(cell), cell.X + 0.5f, _width - cell.X - 0.5f, at);
+                else if (fire.SpecialKind == PieceKind.LineVertical)
+                    _laserBeams.Play(piece, fire.SpecialKind, CellToWorld(cell), cell.Y + 0.5f, _height - cell.Y - 0.5f, at);
+            }
+        }
+
+        // Gems of a 4+ match fly into the new special gem; every other cleared gem grows a little and shrinks in place,
+        // at once if it was matched or when the effect that breaks it arrives. Returns the latest of those moments.
+        private float ScheduleClears(List<BoardStep> steps, int start, int end)
         {
             var now = Time.time;
+            var last = 0f;
             _popsStartAt = now;
             for (var i = start; i < end; i++)
             {
@@ -339,16 +413,38 @@ namespace Game.Runtime.Board
                 var piece = _pieces[cell.X, cell.Y];
                 _pieces[cell.X, cell.Y] = null;
                 var position = piece.transform.position;
+                var delay = _timeline.GetBreakTime(i - start);
+                last = Mathf.Max(last, delay);
 
                 if (steps[i].MergesIntoSpecial)
                 {
-                    _tweener.Add(piece, PieceMotion.Merge, position, CellToWorld(steps[i].To), now, _mergeSeconds);
-                    _popsStartAt = now + _mergeSeconds;
+                    _tweener.Add(piece, PieceMotion.Merge, position, CellToWorld(steps[i].To), now + delay, _mergeSeconds);
+                    _popsStartAt = Mathf.Max(_popsStartAt, now + delay + _mergeSeconds);
                 }
                 else
                 {
-                    _tweener.Add(piece, PieceMotion.Clear, position, position, now, _clearSeconds);
+                    _tweener.Add(piece, PieceMotion.Clear, position, position, now + delay, _clearSeconds);
                 }
+
+                if (steps[i].Cause >= 0)
+                    _pendingBreaks.Add(new PendingBreak { Time = now + delay, Cell = cell, Color = steps[i].Color });
+            }
+
+            return last;
+        }
+
+        private void RaiseBreaks(float now)
+        {
+            for (var i = _pendingBreaks.Count - 1; i >= 0; i--)
+            {
+                var pending = _pendingBreaks[i];
+                if (pending.Time > now)
+                    continue;
+
+                var lastIndex = _pendingBreaks.Count - 1;
+                _pendingBreaks[i] = _pendingBreaks[lastIndex];
+                _pendingBreaks.RemoveAt(lastIndex);
+                GemBroke?.Invoke(pending.Cell, pending.Color);
             }
         }
 
@@ -433,6 +529,7 @@ namespace Game.Runtime.Board
                     return false;
 
                 _tweener.Tick(Time.time);
+                RaiseBreaks(Time.time);
             }
 
             return generation == _generation;
@@ -449,6 +546,7 @@ namespace Game.Runtime.Board
                     return false;
 
                 _tweener.Tick(Time.time);
+                RaiseBreaks(Time.time);
             }
 
             return true;
@@ -492,8 +590,9 @@ namespace Game.Runtime.Board
             _to.Add(target);
         }
 
-        // Moves every queued gem from where it is to its target together, easing out so they settle softly.
-        private async Awaitable RunMovesAsync(float seconds)
+        // Moves every queued gem from where it is to its target together. A normal move eases out so it settles softly;
+        // a gentle one also eases in.
+        private async Awaitable RunMovesAsync(float seconds, bool gentle = false)
         {
             var elapsed = 0f;
             while (elapsed < seconds)
@@ -501,7 +600,8 @@ namespace Game.Runtime.Board
                 await Awaitable.NextFrameAsync();
                 destroyCancellationToken.ThrowIfCancellationRequested();
                 elapsed += Time.deltaTime;
-                var eased = BoardMotion.EaseOutQuad(elapsed / seconds);
+                var t = elapsed / seconds;
+                var eased = gentle ? BoardMotion.EaseInOutSine(t) : BoardMotion.EaseOutQuad(t);
                 for (var i = 0; i < _moving.Count; i++)
                     _moving[i].transform.position = Vector3.Lerp(_from[i], _to[i], eased);
             }

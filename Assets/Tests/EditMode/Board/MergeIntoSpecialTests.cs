@@ -11,8 +11,13 @@ namespace Game.Tests.EditMode.Board
     {
         private static List<BoardStep> FirstWaveClears(List<BoardStep> steps)
         {
+            // A wave that fires special gems records its Fire steps before its clears.
+            var first = 0;
+            while (first < steps.Count && steps[first].Kind == BoardStepKind.Fire)
+                first++;
+
             var clears = new List<BoardStep>();
-            for (var i = 0; i < steps.Count && steps[i].Kind == BoardStepKind.Clear; i++)
+            for (var i = first; i < steps.Count && steps[i].Kind == BoardStepKind.Clear; i++)
                 clears.Add(steps[i]);
 
             return clears;

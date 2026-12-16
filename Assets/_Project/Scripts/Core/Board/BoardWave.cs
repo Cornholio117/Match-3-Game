@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Game.Core.Board
 {
     /// <summary>
-    /// One wave of a turn, as a range of the turn's recorded steps: the Clear steps that start it and the Create steps
+    /// One wave of a turn, as a range of the turn's recorded steps: its Fire steps (if any), its Clear steps and the Create steps
     /// that follow (its falls and spawns are not part of it). Number counts waves from 1 within the turn, which is the
     /// cascade multiplier ScoreRules uses. A small struct over the shared step list, so passing it creates no garbage.
     /// </summary>
@@ -35,16 +35,22 @@ namespace Game.Core.Board
         }
 
         /// <summary>
-        /// Reads the wave that begins at a Clear step: that run of Clear steps plus the Create steps right after it.
-        /// Returns false when the step at start is not a Clear.
+        /// Reads the wave that begins at start: any Fire steps, the Clear steps, and the Create steps right after them.
+        /// Returns false when no wave begins there.
         /// </summary>
         public static bool TryRead(List<BoardStep> steps, int start, int number, out BoardWave wave)
         {
             wave = default;
-            if (steps == null || start < 0 || start >= steps.Count || steps[start].Kind != BoardStepKind.Clear)
+            if (steps == null || start < 0 || start >= steps.Count)
                 return false;
 
+            // A wave that fires special gems records its Fire steps first, then its clears.
             var end = start;
+            while (end < steps.Count && steps[end].Kind == BoardStepKind.Fire)
+                end++;
+            if (end >= steps.Count || steps[end].Kind != BoardStepKind.Clear)
+                return false;
+
             while (end < steps.Count && steps[end].Kind == BoardStepKind.Clear)
                 end++;
             while (end < steps.Count && steps[end].Kind == BoardStepKind.Create)
