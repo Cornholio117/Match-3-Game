@@ -557,3 +557,9 @@ Development build `Builds/economy_check.apk` (106 s build, 64 MB, built from the
 - **Code and assets:** `TurnResolver.AddBolts` (Core); `LightningStrikes`, `SpecialGemSet` (timings), `BoardView` (Runtime); `SPR_Vfx_XStrike0..5`; scene object `LightningStrikes`.
 - **Verified:** 727 EditMode tests pass (tests written first for the combo fires). Play mode: frame captures of an X alone, an X setting off a line gem, and the three combos as real swaps; 12 turns with random lasers and X gems (31 fired) matched the model cell by cell. Garbage probe over 6 turns that fire X gems: turn median not above idle.
 - **Next:** D3 black hole (swirl mirrored to spin clockwise, gems spiral in clockwise). Not checked on the phone yet.
+
+## Art batch 2, phase D3: the black hole fires (Week 6 polish)
+- **What the player sees:** the black hole gem shrinks away as a hole and its swirl open under the gems, the gems around it spiral in clockwise, nearest first, and the hole closes with a purple ring. Two black holes combined open one hole the size of the board.
+- **Code and assets:** `BoardMotion.SpiralIn`, `TurnResolver` (double black hole fire) (Core); `BlackHoles`, `PieceTweener` (`Suck`), `BoardView`, `SpecialGemSet` (timings) (Runtime); 32 swirl frames and the hole in `Art/Vfx/Special/BlackHole`; scene object `BlackHoles`.
+- **Verified:** 738 EditMode tests pass (tests written first for the double and the spiral). Play mode: frame captures of a black hole in the middle, in a corner, setting off a line gem, and two combined; 12 turns with all special gems mixed (32 fired) matched the model cell by cell. Garbage probe over 6 turns that open black holes: no difference from idle.
+- **Next:** all special gems and their combos now have their effects (the combos planned as D4 were done with each gem). Then phase E, per-gem hit reactions. Not checked on the phone yet.
