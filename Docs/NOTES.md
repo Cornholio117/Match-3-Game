@@ -575,3 +575,8 @@ Development build `Builds/economy_check.apk` (106 s build, 64 MB, built from the
 - **Code and assets:** `GemDebrisSet` got a second layer of pieces per gem ("bits", with delay, tint, additive drawing and negative gravity for embers), `GemDebris` throws both; shards and bits cut from the gem sprites in `Art/Vfx/Debris`; all five entries on `SO_GemDebrisSet`.
 - **Verified:** 738 EditMode tests pass. Play mode: frame captures of a laser through each gem; 12 turns with all special gems mixed (33 fired) matched the model cell by cell. Garbage probe over 6 turns: turn median not above idle.
 - **Next:** E3, direction of the pieces per hit type, and a phone check.
+
+## Art batch 2, phase E3: pieces answer to the hit (Week 6 polish)
+- **What the player sees:** a laser splits gems to the two sides of its beam, lightning bursts them faster with a white-hot flash, and the pickaxe drives the pieces up and away from the pick. Normal matches are unchanged.
+- **Code and assets:** `DebrisMotion` and `BreakHit` (Core); `BoardView`, `BoardController`, `GemDebris`, `GemDebrisSet`, `MatchDust` (Runtime).
+- **Verified:** 760 EditMode tests pass (22 new, written first). Play mode: frame captures of all three hits; 12 turns with all special gems mixed (41 fired) matched the model cell by cell. Garbage probe over 6 turns: turn median not above idle. Development build installed on the S21 FE, level 1 opens at 60 fps with no errors.

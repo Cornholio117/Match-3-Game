@@ -237,3 +237,8 @@ Format:
 **Decision:** `GemDebris` listens to `BoardView.GemBroke` (now raised for matched gems too, with a flag for "broken by an effect") and throws shards plus glints. Shards are Voronoi pieces cut offline from the gem's sprite; sprites, counts and flight values are per colour on `SO_GemDebrisSet`, and a colour with no entry breaks as before. All pieces are pooled sprite renderers simulated in one Update that switches off when nothing is flying. Gems that merge into a new special gem or are pulled into a black hole throw nothing.
 **Why:** A break is presentation only, so it needs no new step or rule in Core. One array and one Update is cheaper on a phone than a component per shard, and adding the next gem is data, not code.
 **Alternatives considered:** A particle system per gem type (shards need their start position and direction tied to where they sat in the gem); physics bodies (cost, and nothing needs to collide).
+
+## D-Debris2 — The direction of the pieces comes from what broke the gem (2026-12-16)
+**Decision:** `GemBroke` carries a `BreakHit` (match, laser by axis, lightning, pickaxe, other). `BoardView` reads it from the clear's `Cause`; a pickaxe hit has no cause, so `BoardController` passes the struck cell into `PlayStepsAsync` for the first wave. `DebrisMotion.Aim` (Core, tested) turns the hit and the piece's place in the gem into a direction, and the spreads and speeds are on `SO_GemDebrisSet`.
+**Why:** The pickaxe is a booster and the rules treat its gem like any forced clear, so marking it in Core would add a concept only the view needs.
+**Alternatives considered:** A new cause value in `BoardStep` for the pickaxe (touches the resolver and its tests for a cosmetic difference).
