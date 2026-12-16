@@ -243,7 +243,7 @@ namespace Game.Runtime.Board
                         await _pickaxeStrike.PlayAsync(cell);
 
                     TurnStarted?.Invoke(false);
-                    await _boardView.PlayStepsAsync(_steps);
+                    await _boardView.PlayStepsAsync(_steps, cell);
                     HammerPlayed?.Invoke(_steps);
 
                     if (_debugMode)

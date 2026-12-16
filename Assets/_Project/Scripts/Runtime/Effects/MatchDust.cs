@@ -75,9 +75,9 @@ namespace Game.Runtime.Effects
 
         // A gem broken by a special gem's effect gets its own puff, at the moment it breaks. Matched gems are already
         // covered by their match's puff.
-        private void HandleGemBroke(GridPosition cell, PieceColor color, bool byEffect)
+        private void HandleGemBroke(GridPosition cell, PieceColor color, BreakHit hit)
         {
-            if (!byEffect)
+            if (hit == BreakHit.Match || hit == BreakHit.Pickaxe)
                 return;
 
             Burst(new MatchArea(cell.X, cell.Y, cell.X, cell.Y, 1, color));

@@ -93,7 +93,7 @@ namespace Game.Runtime.Effects
             enabled = false;
         }
 
-        private void HandleGemBroke(GridPosition cell, PieceColor color, bool byEffect)
+        private void HandleGemBroke(GridPosition cell, PieceColor color, BreakHit hit)
         {
             var entry = _set.Find(color);
             if (entry == null)
@@ -103,8 +103,26 @@ namespace Game.Runtime.Effects
             var cellSize = (_boardView.CellToWorld(1f, 0f) - _boardView.CellToWorld(0f, 0f)).magnitude;
             var now = Time.time;
 
-            Throw(entry.Shards, byEffect, center, cellSize, now);
-            Throw(entry.Bits, byEffect, center, cellSize, now);
+            var byEffect = hit != BreakHit.Match;
+            Throw(entry.Shards, hit, center, cellSize, now);
+            Throw(entry.Bits, hit, center, cellSize, now);
+
+            if (hit == BreakHit.Lightning && _set.LightningFlash != null && _count < _particles.Length)
+            {
+                // A flash is a glint without the sparkle shape: it swells and dies in place.
+                ref var p = ref _particles[_count++];
+                p.Position = center;
+                p.Velocity = Vector3.zero;
+                p.Gravity = 0f;
+                p.Angle = 0f;
+                p.Spin = 0f;
+                p.Scale = _set.LightningFlashSize * cellSize / _set.LightningFlash.bounds.size.x;
+                p.Start = now;
+                p.Life = _set.LightningFlashSeconds;
+                p.Color = _set.LightningFlashColor;
+                p.IsGlint = true;
+                Show(ref p, _set.LightningFlash, _glintMaterial, _sortingOrder + 1);
+            }
 
             if (entry.Glint != null)
             {
@@ -132,22 +150,24 @@ namespace Game.Runtime.Effects
                 GameLog.Info(nameof(GemDebris), $"{color} broke at {cell}, {_count} pieces flying");
         }
 
-        private void Throw(GemDebrisSet.Layer layer, bool byEffect, Vector3 center, float cellSize, float now)
+        private void Throw(GemDebrisSet.Layer layer, BreakHit hit, Vector3 center, float cellSize, float now)
         {
             var pieces = layer.Pieces;
             if (pieces.Length == 0)
                 return;
 
-            var wanted = byEffect ? layer.OnHit : layer.OnMatch;
+            var wanted = hit == BreakHit.Match ? layer.OnMatch : layer.OnHit;
+            var spread = _set.GetSpread(hit);
+            var push = _set.PickaxePush;
+            var boost = hit == BreakHit.Lightning ? _set.LightningSpeed : 1f;
             var first = Random.Range(0, pieces.Length);
             for (var n = 0; n < wanted && _count < _particles.Length; n++)
             {
                 // With fewer pieces than shapes, take shapes from all round the gem rather than neighbours.
                 var step = wanted < pieces.Length ? n * pieces.Length / wanted : n;
                 var piece = pieces[(first + step) % pieces.Length];
-                var outward = piece.Offset.sqrMagnitude > 0.0001f ? piece.Offset.normalized : Random.insideUnitCircle.normalized;
-                var direction = (outward + Random.insideUnitCircle * 0.45f).normalized;
-                var velocity = direction * Random.Range(layer.Speed.x, layer.Speed.y);
+                DebrisMotion.Aim(hit, piece.Offset.x, piece.Offset.y, push.x, push.y, spread, Random.Range(-1f, 1f), out var aimX, out var aimY);
+                var velocity = new Vector2(aimX, aimY) * (Random.Range(layer.Speed.x, layer.Speed.y) * boost);
                 velocity.y += layer.Lift;
 
                 ref var p = ref _particles[_count++];

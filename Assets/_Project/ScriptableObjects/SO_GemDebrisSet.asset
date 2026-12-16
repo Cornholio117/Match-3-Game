@@ -260,3 +260,12 @@ MonoBehaviour:
     _glintsOnHit: 4
     _glintSize: 0.55
     _glintSeconds: 0.32
+  _outwardSpread: 27
+  _laserSpread: 35
+  _pickaxeSpread: 55
+  _pickaxePush: {x: -0.83, y: 0.55}
+  _lightningSpeed: 1.45
+  _lightningFlash: {fileID: 21300000, guid: 09bebcc0e38a5ad4f9d941f68cd37788, type: 3}
+  _lightningFlashColor: {r: 1, g: 0.93, b: 0.8, a: 1}
+  _lightningFlashSize: 1.5
+  _lightningFlashSeconds: 0.22

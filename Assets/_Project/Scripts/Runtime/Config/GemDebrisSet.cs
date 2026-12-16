@@ -108,6 +108,55 @@ namespace Game.Runtime.Config
 
         [SerializeField] private Entry[] _entries = new Entry[0];
 
+        [Header("Direction by hit")]
+        [Tooltip("How far pieces can stray either side of their direction when nothing in particular aims them, in degrees.")]
+        [SerializeField, Range(0f, 90f)] private float _outwardSpread = 27f;
+
+        [Tooltip("How far pieces can stray either side of straight away from a laser beam, in degrees.")]
+        [SerializeField, Range(0f, 90f)] private float _laserSpread = 35f;
+
+        [Tooltip("How far pieces can stray either side of the pickaxe's push, in degrees.")]
+        [SerializeField, Range(0f, 90f)] private float _pickaxeSpread = 55f;
+
+        [Tooltip("The way a pickaxe strike drives the pieces (x right, y up). The pickaxe is held to the right, so up and to the left.")]
+        [SerializeField] private Vector2 _pickaxePush = new Vector2(-0.83f, 0.55f);
+
+        [Header("Lightning")]
+        [Tooltip("How much faster pieces fly when lightning breaks the gem.")]
+        [SerializeField, Min(0.1f)] private float _lightningSpeed = 1.45f;
+
+        [Tooltip("The white-hot flash on a gem that lightning breaks.")]
+        [SerializeField] private Sprite _lightningFlash;
+
+        [SerializeField] private UnityEngine.Color _lightningFlashColor = new UnityEngine.Color(1f, 0.93f, 0.8f, 1f);
+
+        [Tooltip("Width of the flash at its biggest, in cells.")]
+        [SerializeField, Min(0f)] private float _lightningFlashSize = 1.5f;
+
+        [SerializeField, Min(0.05f)] private float _lightningFlashSeconds = 0.22f;
+
+        public float LightningSpeed => _lightningSpeed;
+        public Sprite LightningFlash => _lightningFlash;
+        public UnityEngine.Color LightningFlashColor => _lightningFlashColor;
+        public float LightningFlashSize => _lightningFlashSize;
+        public float LightningFlashSeconds => _lightningFlashSeconds;
+        public Vector2 PickaxePush => _pickaxePush;
+
+        /// <summary>How far pieces can stray either side of their direction for this kind of hit, in degrees.</summary>
+        public float GetSpread(BreakHit hit)
+        {
+            switch (hit)
+            {
+                case BreakHit.LaserHorizontal:
+                case BreakHit.LaserVertical:
+                    return _laserSpread;
+                case BreakHit.Pickaxe:
+                    return _pickaxeSpread;
+                default:
+                    return _outwardSpread;
+            }
+        }
+
         /// <summary>The debris of a gem colour, or null if that gem has none.</summary>
         public Entry Find(PieceColor color)
         {

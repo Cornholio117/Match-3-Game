@@ -109,7 +109,7 @@ namespace Game.Runtime.Board
             public float Time;
             public GridPosition Cell;
             public PieceColor Color;
-            public bool ByEffect;
+            public BreakHit Hit;
         }
 
         private readonly FireTimeline _timeline = new FireTimeline();
@@ -117,6 +117,7 @@ namespace Game.Runtime.Board
         private PieceView[,] _pieces;
         private PieceView _selected;
         private float _popsStartAt;
+        private GridPosition? _struckCell;
         private PieceTweener _tweener;
         private int[] _spawnsInColumn;
         private int _width;
@@ -129,7 +130,7 @@ namespace Game.Runtime.Board
         public event Action<BoardWave> WavePlayed;
 
         /// <summary>Raised when a gem broken by a special gem's effect actually breaks, which is later than its wave's start.</summary>
-        public event Action<GridPosition, PieceColor, bool> GemBroke;
+        public event Action<GridPosition, PieceColor, BreakHit> GemBroke;
 
         /// <summary>Raised when the board is rebuilt from scratch, so effects still on screen can clear themselves.</summary>
         public event Action Rebuilt;
@@ -321,8 +322,9 @@ namespace Game.Runtime.Board
         /// Plays the recorded steps in order. Within a wave the animations overlap; each wave starts only after the
         /// last one has finished, so a gem is never cleared while it is still in the air.
         /// </summary>
-        public async Awaitable PlayStepsAsync(List<BoardStep> steps)
+        public async Awaitable PlayStepsAsync(List<BoardStep> steps, GridPosition? struckCell = null)
         {
+            _struckCell = struckCell;
             ConfigureTweener();
             var generation = _generation;
             var start = 0;
@@ -356,6 +358,8 @@ namespace Game.Runtime.Board
                         _timeline.Build(steps, start, end, _specialGems.FireTimings);
                         ScheduleEffects(steps, start);
                         var lastBreak = ScheduleClears(steps, start + _timeline.FireCount, end);
+                        // Only the first wave holds the gem the pickaxe hit; later waves are ordinary cascades.
+                        _struckCell = null;
 
                         if (BoardWave.TryRead(steps, start, ++waveNumber, out var wave))
                             WavePlayed?.Invoke(wave);
@@ -515,10 +519,28 @@ namespace Game.Runtime.Board
 
                 // Gems that fly into a new special gem or a black hole leave whole; every other gem breaks here.
                 if (!sucked && !steps[i].MergesIntoSpecial)
-                    _pendingBreaks.Add(new PendingBreak { Time = now + delay, Cell = cell, Color = steps[i].Color, ByEffect = steps[i].Cause >= 0 });
+                    _pendingBreaks.Add(new PendingBreak { Time = now + delay, Cell = cell, Color = steps[i].Color, Hit = GetBreakHit(steps, start - _timeline.FireCount, steps[i]) });
             }
 
             return last;
+        }
+
+        private BreakHit GetBreakHit(List<BoardStep> steps, int firstFire, BoardStep clear)
+        {
+            if (clear.Cause < 0)
+                return _struckCell.HasValue && _struckCell.Value == clear.From ? BreakHit.Pickaxe : BreakHit.Match;
+
+            switch (steps[firstFire + clear.Cause].SpecialKind)
+            {
+                case PieceKind.LineHorizontal:
+                    return BreakHit.LaserHorizontal;
+                case PieceKind.LineVertical:
+                    return BreakHit.LaserVertical;
+                case PieceKind.Diagonal:
+                    return BreakHit.Lightning;
+                default:
+                    return BreakHit.Other;
+            }
         }
 
         private void RaiseBreaks(float now)
@@ -532,7 +554,7 @@ namespace Game.Runtime.Board
                 var lastIndex = _pendingBreaks.Count - 1;
                 _pendingBreaks[i] = _pendingBreaks[lastIndex];
                 _pendingBreaks.RemoveAt(lastIndex);
-                GemBroke?.Invoke(pending.Cell, pending.Color, pending.ByEffect);
+                GemBroke?.Invoke(pending.Cell, pending.Color, pending.Hit);
             }
         }
 
