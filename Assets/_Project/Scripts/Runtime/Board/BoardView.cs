@@ -109,6 +109,7 @@ namespace Game.Runtime.Board
             public float Time;
             public GridPosition Cell;
             public PieceColor Color;
+            public bool ByEffect;
         }
 
         private readonly FireTimeline _timeline = new FireTimeline();
@@ -128,7 +129,10 @@ namespace Game.Runtime.Board
         public event Action<BoardWave> WavePlayed;
 
         /// <summary>Raised when a gem broken by a special gem's effect actually breaks, which is later than its wave's start.</summary>
-        public event Action<GridPosition, PieceColor> GemBroke;
+        public event Action<GridPosition, PieceColor, bool> GemBroke;
+
+        /// <summary>Raised when the board is rebuilt from scratch, so effects still on screen can clear themselves.</summary>
+        public event Action Rebuilt;
 
         // Changes whenever the board is rebuilt, so an animation that is still running for the old board stops.
         private int _generation;
@@ -151,6 +155,7 @@ namespace Game.Runtime.Board
             _generation++;
             _tweener.CancelAll();
             _pendingBreaks.Clear();
+            Rebuilt?.Invoke();
             if (_laserBeams != null)
                 _laserBeams.CancelAll();
             if (_lightningStrikes != null)
@@ -508,8 +513,9 @@ namespace Game.Runtime.Board
                     _tweener.Add(piece, PieceMotion.Clear, position, position, now + delay, _clearSeconds);
                 }
 
-                if (steps[i].Cause >= 0 && !sucked)
-                    _pendingBreaks.Add(new PendingBreak { Time = now + delay, Cell = cell, Color = steps[i].Color });
+                // Gems that fly into a new special gem or a black hole leave whole; every other gem breaks here.
+                if (!sucked && !steps[i].MergesIntoSpecial)
+                    _pendingBreaks.Add(new PendingBreak { Time = now + delay, Cell = cell, Color = steps[i].Color, ByEffect = steps[i].Cause >= 0 });
             }
 
             return last;
@@ -526,7 +532,7 @@ namespace Game.Runtime.Board
                 var lastIndex = _pendingBreaks.Count - 1;
                 _pendingBreaks[i] = _pendingBreaks[lastIndex];
                 _pendingBreaks.RemoveAt(lastIndex);
-                GemBroke?.Invoke(pending.Cell, pending.Color);
+                GemBroke?.Invoke(pending.Cell, pending.Color, pending.ByEffect);
             }
         }
 

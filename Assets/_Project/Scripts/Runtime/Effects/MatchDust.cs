@@ -73,9 +73,13 @@ namespace Game.Runtime.Effects
             _boardView.GemBroke -= HandleGemBroke;
         }
 
-        // A gem broken by a special gem's effect gets its own puff, at the moment it breaks.
-        private void HandleGemBroke(GridPosition cell, PieceColor color)
+        // A gem broken by a special gem's effect gets its own puff, at the moment it breaks. Matched gems are already
+        // covered by their match's puff.
+        private void HandleGemBroke(GridPosition cell, PieceColor color, bool byEffect)
         {
+            if (!byEffect)
+                return;
+
             Burst(new MatchArea(cell.X, cell.Y, cell.X, cell.Y, 1, color));
         }
 

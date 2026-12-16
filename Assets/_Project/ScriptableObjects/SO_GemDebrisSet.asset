@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5a73c7b79c17f1498edc9698d96809b, type: 3}
+  m_Name: SO_GemDebrisSet
+  m_EditorClassIdentifier: Game.Runtime::Game.Runtime.Config.GemDebrisSet
+  _entries:
+  - _color: 2
+    _shards:
+    - Sprite: {fileID: 21300000, guid: c5ce1721c28a9e747ab579c879b1833c, type: 3}
+      Offset: {x: -0.0156, y: 0.2734}
+    - Sprite: {fileID: 21300000, guid: f4cc6c3859aa34e44b2c4fec82a57cbb, type: 3}
+      Offset: {x: -0.1348, y: 0.0684}
+    - Sprite: {fileID: 21300000, guid: c6f0dbabb8f6d0d4f86cf8084f3f6b30, type: 3}
+      Offset: {x: 0.123, y: 0.0977}
+    - Sprite: {fileID: 21300000, guid: 0eeca04b402eeb54ba38aeded33205ff, type: 3}
+      Offset: {x: -0.1094, y: -0.1484}
+    - Sprite: {fileID: 21300000, guid: 4d232aa02ef9b6348ad9fa21b78d87f6, type: 3}
+      Offset: {x: 0.1289, y: -0.1562}
+    - Sprite: {fileID: 21300000, guid: 236e5ee3cd60a2a43ab9e19fc2eafeeb, type: 3}
+      Offset: {x: -0.0098, y: -0.3262}
+    _shardsOnMatch: 3
+    _shardsOnHit: 6
+    _size: 1
+    _speed: {x: 2.2, y: 4.5}
+    _lift: 1.6
+    _gravity: 14
+    _spin: {x: 240, y: 720}
+    _life: {x: 0.4, y: 0.65}
+    _glint: {fileID: 21300000, guid: 979f6fd584716b84aaa12fe234fdf977, type: 3}
+    _glintColor: {r: 0.8, g: 0.95, b: 1, a: 1}
+    _glintsOnMatch: 1
+    _glintsOnHit: 2
+    _glintSize: 0.55
+    _glintSeconds: 0.32
