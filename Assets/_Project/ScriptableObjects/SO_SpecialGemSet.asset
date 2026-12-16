@@ -50,6 +50,20 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 12650f52d4649a94493bc82fb82ac1e9, type: 3}
   _boltGap: {x: 0.2, y: 0.9}
   _boltSeconds: 0.09
+  _xStrikes:
+  - {fileID: 21300000, guid: 9d49c0a21e18c224e9963e58eaf7e80c, type: 3}
+  - {fileID: 21300000, guid: 1ac85a16ddca3a347b3289938108be1f, type: 3}
+  - {fileID: 21300000, guid: b9bc4476a38e42c4da25db01fc5c5081, type: 3}
+  - {fileID: 21300000, guid: 51f6db81b3695064a8d57083073f5cf5, type: 3}
+  - {fileID: 21300000, guid: 90df924c3130de94ab455dd873221850, type: 3}
+  - {fileID: 21300000, guid: 9df5447c607d63245bd0c4f98fb00aa3, type: 3}
+  _xWindup: 0.3
+  _xSecondsPerCell: 0.07
+  _xHold: 0.85
+  _xLength: 1.1
+  _xFadeSeconds: 0.28
+  _xFlickerSeconds: 0.07
+  _xStrikeWidth: 1.1
   _blackHoleRing: {fileID: 21300000, guid: 3384299a0d1ed604cb294711e282eafc, type: 3}
   _core: {fileID: 21300000, guid: b91774f1728db7945b868dd3cfa12a74, type: 3}
   _coreDegreesPerSecond: 720

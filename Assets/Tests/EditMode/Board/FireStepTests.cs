@@ -240,7 +240,8 @@ namespace Game.Tests.EditMode.Board
 
             Assert.That(CountFires(steps, PieceKind.LineHorizontal), Is.EqualTo(1));
             Assert.That(CountFires(steps, PieceKind.LineVertical), Is.EqualTo(1));
-            Assert.That(CauseOfClearAt(steps, 5, 5), Is.EqualTo(-1), "the diagonals have no effect of their own yet");
+            Assert.That(CountFires(steps, PieceKind.Diagonal), Is.EqualTo(1));
+            Assert.That(CauseOfClearAt(steps, 5, 5), Is.EqualTo(2), "broken by the bolts, which are recorded after the two beams");
         }
 
         [Test]
@@ -278,7 +279,76 @@ namespace Game.Tests.EditMode.Board
         [TestCase(PieceKind.Shockwave, PieceKind.Shockwave)]
         public void Resolve_ComboWithoutALineGem_FiresNoBeams(PieceKind first, PieceKind second)
         {
-            Assert.That(Fires(ResolveCombo(first, second, new GridPosition(3, 3))), Is.Empty);
+            var steps = ResolveCombo(first, second, new GridPosition(3, 3));
+
+            Assert.That(CountFires(steps, PieceKind.LineHorizontal), Is.EqualTo(0));
+            Assert.That(CountFires(steps, PieceKind.LineVertical), Is.EqualTo(0));
+        }
+
+        [Test]
+        public void Resolve_DiagonalGemInAMatch_GemsOnItsDiagonalsPointAtItsFire()
+        {
+            var board = Picture();
+            board.SetPiece(new GridPosition(3, 1), PieceColor.Green, PieceKind.Diagonal);
+
+            var steps = ResolveOneWave(board);
+
+            Assert.That(Fires(steps).Count, Is.EqualTo(1));
+            Assert.That(CauseOfClearAt(steps, 2, 0), Is.EqualTo(0));
+            Assert.That(CauseOfClearAt(steps, 1, 3), Is.EqualTo(0));
+            Assert.That(CauseOfClearAt(steps, 4, 2), Is.EqualTo(0));
+        }
+
+        [Test]
+        public void Resolve_ComboOfTwoDiagonalGems_EachFiresFromItsOwnCell()
+        {
+            var fires = Fires(ResolveCombo(PieceKind.Diagonal, PieceKind.Diagonal, new GridPosition(3, 3)));
+
+            Assert.That(fires.Count, Is.EqualTo(2));
+            Assert.That(fires[0].From, Is.EqualTo(new GridPosition(2, 3)));
+            Assert.That(fires[1].From, Is.EqualTo(new GridPosition(3, 3)));
+            Assert.That(fires[0].Color, Is.Not.EqualTo(PieceColor.None));
+            Assert.That(fires[1].Color, Is.Not.EqualTo(PieceColor.None));
+        }
+
+        [Test]
+        public void Resolve_ComboOfTwoDiagonalGems_EachCellOfADiagonalIsBrokenByItsOwnGem()
+        {
+            var steps = ResolveCombo(PieceKind.Diagonal, PieceKind.Diagonal, new GridPosition(3, 3));
+
+            Assert.That(CauseOfClearAt(steps, 5, 6), Is.EqualTo(0), "on a diagonal through (2,3) only");
+            Assert.That(CauseOfClearAt(steps, 6, 6), Is.EqualTo(1), "on a diagonal through (3,3) only");
+        }
+
+        [Test]
+        public void Resolve_ComboOfDiagonalAndShockwave_FiresThreeParallelBoltSets()
+        {
+            var fires = Fires(ResolveCombo(PieceKind.Diagonal, PieceKind.Shockwave, new GridPosition(3, 3)));
+
+            Assert.That(fires.Count, Is.EqualTo(3));
+            Assert.That(fires[0].From, Is.EqualTo(new GridPosition(2, 3)));
+            Assert.That(fires[1].From, Is.EqualTo(new GridPosition(3, 3)));
+            Assert.That(fires[2].From, Is.EqualTo(new GridPosition(4, 3)));
+            foreach (var fire in fires)
+            {
+                Assert.That(fire.SpecialKind, Is.EqualTo(PieceKind.Diagonal));
+                Assert.That(fire.Color != PieceColor.None, Is.EqualTo(fire.From.X == 3), "only the middle set belongs to the gem");
+            }
+        }
+
+        [Test]
+        public void Resolve_ComboOfDiagonalAndShockwave_AGemBesideTheDiagonalIsBrokenByTheSetThatCoversIt()
+        {
+            var steps = ResolveCombo(PieceKind.Diagonal, PieceKind.Shockwave, new GridPosition(3, 3));
+
+            Assert.That(CauseOfClearAt(steps, 1, 2), Is.EqualTo(0), "on the line through (2,3)");
+            Assert.That(CauseOfClearAt(steps, 5, 4), Is.EqualTo(2), "on the line through (4,3)");
+        }
+
+        [Test]
+        public void Resolve_ComboOfTwoShockwaves_HasNoEffectYet()
+        {
+            Assert.That(Fires(ResolveCombo(PieceKind.Shockwave, PieceKind.Shockwave, new GridPosition(3, 3))), Is.Empty);
         }
     }
 }

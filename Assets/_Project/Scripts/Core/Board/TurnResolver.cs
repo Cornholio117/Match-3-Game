@@ -394,7 +394,7 @@ namespace Game.Core.Board
                     var otherIsDiagonal = firstKind == PieceKind.Shockwave ? secondIsDiagonal : firstIsDiagonal;
                     if (otherIsDiagonal)
                     {
-                        AddDiagonals(board, center, ThickHalfWidth);
+                        AddBolts(board, center, ThickHalfWidth);
                     }
                     else
                     {
@@ -403,15 +403,15 @@ namespace Game.Core.Board
                 }
                 else if (firstIsDiagonal && secondIsDiagonal)
                 {
-                    AddDiagonals(board, first);
-                    AddDiagonals(board, center);
+                    AddBolts(board, first, 0);
+                    AddBolts(board, center, 0);
                 }
                 else
                 {
                     AddBeams(board, center, 0);
 
                     if (firstIsDiagonal || secondIsDiagonal)
-                        AddDiagonals(board, center);
+                        AddBolts(board, center, 0);
                 }
 
                 fired++;
@@ -516,6 +516,23 @@ namespace Game.Core.Board
             _fireSteps.Add(BoardStep.Fire(color, kind, origin));
         }
 
+        // The diagonals a combo with an X gem clears, each X as a fire of its own so the view can draw its bolts.
+        // halfWidth 1 is three X shapes side by side (3 wide). The outer two belong to no gem and have no colour, and
+        // next to the board's edge their centre can be just off the board.
+        private void AddBolts(BoardModel board, GridPosition center, int halfWidth)
+        {
+            for (var k = -halfWidth; k <= halfWidth; k++)
+            {
+                var origin = new GridPosition(center.X + k, center.Y);
+                var color = k == 0 ? board.GetPiece(center) : PieceColor.None;
+                _firing = _fireSteps.Count;
+                _fireSteps.Add(BoardStep.Fire(color, PieceKind.Diagonal, origin));
+                AddDiagonals(board, origin);
+            }
+
+            _firing = -1;
+        }
+
         private void AddRow(BoardModel board, int y)
         {
             for (var x = 0; x < board.Width; x++)
@@ -529,22 +546,18 @@ namespace Game.Core.Board
         }
 
         // Both diagonals through a cell: walk outward in each of the four diagonal directions, staying on the board.
-        // halfWidth 0 is a one-cell-wide line; 1 also takes the cells just beside it (3 wide), used by the shockwave combo.
-        private void AddDiagonals(BoardModel board, GridPosition center, int halfWidth = 0)
+        private void AddDiagonals(BoardModel board, GridPosition center)
         {
             var reach = Math.Max(board.Width, board.Height);
             for (var d = -reach; d <= reach; d++)
             {
-                for (var k = -halfWidth; k <= halfWidth; k++)
-                {
-                    var up = new GridPosition(center.X + d + k, center.Y + d);
-                    if (up.IsInside(board.Width, board.Height))
-                        AddToClear(board, up);
+                var up = new GridPosition(center.X + d, center.Y + d);
+                if (up.IsInside(board.Width, board.Height))
+                    AddToClear(board, up);
 
-                    var down = new GridPosition(center.X + d + k, center.Y - d);
-                    if (down.IsInside(board.Width, board.Height))
-                        AddToClear(board, down);
-                }
+                var down = new GridPosition(center.X + d, center.Y - d);
+                if (down.IsInside(board.Width, board.Height))
+                    AddToClear(board, down);
             }
         }
 

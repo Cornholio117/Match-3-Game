@@ -152,5 +152,18 @@ namespace Game.Tests.EditMode.Board
 
             Assert.That(_timeline.GetBreakTime(0), Is.EqualTo(0.2f).Within(Tolerance));
         }
+
+        [Test]
+        public void Build_DiagonalGem_GemsBreakByTheirDistanceAlongTheDiagonal()
+        {
+            var timings = new FireTimings(default, new FireTiming(0.3f, 0.07f, 0.75f, 1f), default, 0.2f);
+            var steps = new List<BoardStep> { Fire(PieceKind.Diagonal, 3, 3), Clear(3, 3), Clear(4, 4, 0), Clear(0, 6, 0) };
+
+            _timeline.Build(steps, 0, steps.Count, timings);
+
+            Assert.That(_timeline.GetBreakTime(0), Is.EqualTo(0.75f).Within(Tolerance));
+            Assert.That(_timeline.GetBreakTime(1), Is.EqualTo(0.37f).Within(Tolerance));
+            Assert.That(_timeline.GetBreakTime(2), Is.EqualTo(0.51f).Within(Tolerance));
+        }
     }
 }

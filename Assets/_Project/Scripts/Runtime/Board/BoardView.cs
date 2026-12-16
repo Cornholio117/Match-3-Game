@@ -28,6 +28,9 @@ namespace Game.Runtime.Board
         [Tooltip("Draws the beams of laser gems that fire.")]
         [SerializeField] private LaserBeams _laserBeams;
 
+        [Tooltip("Draws the lightning of X gems that fire.")]
+        [SerializeField] private LightningStrikes _lightningStrikes;
+
         [Header("Swap")]
         [Tooltip("Seconds for two gems to trade places.")]
         [SerializeField, Min(0.01f)] private float _swapSeconds = 0.15f;
@@ -147,6 +150,8 @@ namespace Game.Runtime.Board
             _pendingBreaks.Clear();
             if (_laserBeams != null)
                 _laserBeams.CancelAll();
+            if (_lightningStrikes != null)
+                _lightningStrikes.CancelAll();
             _selected = null;
             ReleaseAll();
 
@@ -381,16 +386,25 @@ namespace Game.Runtime.Board
         // Starts the effect of every special gem that fires in the wave, each at its ignition time.
         private void ScheduleEffects(List<BoardStep> steps, int start)
         {
-            if (_laserBeams == null)
-                return;
-
             var now = Time.time;
             for (var f = 0; f < _timeline.FireCount; f++)
             {
                 var fire = steps[start + f];
                 var cell = fire.From;
-                var piece = _pieces[cell.X, cell.Y];
                 var at = now + _timeline.GetFireTime(f);
+
+                if (fire.SpecialKind == PieceKind.Diagonal)
+                {
+                    // The outer X shapes of a wide combo can be centred just off the board, so this needs no gem.
+                    if (_lightningStrikes != null)
+                        _lightningStrikes.Play(cell, _width, _height, CellToWorld(cell), fire.Color != PieceColor.None, at);
+                    continue;
+                }
+
+                if (_laserBeams == null || !cell.IsInside(_width, _height))
+                    continue;
+
+                var piece = _pieces[cell.X, cell.Y];
 
                 // A beam reaches to the outer edge of the last cell on each side.
                 if (fire.SpecialKind == PieceKind.LineHorizontal)

@@ -68,6 +68,31 @@ namespace Game.Runtime.Config
         [Tooltip("How long one bolt is shown, in seconds.")]
         [SerializeField, Min(0.01f)] private float _boltSeconds = 0.09f;
 
+        [Header("X gem firing")]
+        [Tooltip("The long chaotic bolts, each drawn pointing right with its root on the left edge. They swap while a bolt shows.")]
+        [SerializeField] private Sprite[] _xStrikes = new Sprite[0];
+
+        [Tooltip("Seconds from ignition until the bolts leap out. The coils charge up during this time.")]
+        [SerializeField, Min(0f)] private float _xWindup = 0.3f;
+
+        [Tooltip("Seconds a bolt takes to reach the next gem along its diagonal. Gems break as it reaches them.")]
+        [SerializeField, Min(0f)] private float _xSecondsPerCell = 0.07f;
+
+        [Tooltip("Seconds from ignition until the X gem itself breaks.")]
+        [SerializeField, Min(0f)] private float _xHold = 0.85f;
+
+        [Tooltip("Seconds from ignition until the bolts have completely faded. Gems above wait this long before they fall.")]
+        [SerializeField, Min(0.05f)] private float _xLength = 1.1f;
+
+        [Tooltip("Seconds at the end over which the bolts fade out.")]
+        [SerializeField, Min(0.01f)] private float _xFadeSeconds = 0.28f;
+
+        [Tooltip("Seconds one bolt drawing stays before it flickers to another.")]
+        [SerializeField, Min(0.02f)] private float _xFlickerSeconds = 0.07f;
+
+        [Tooltip("How wide the bolts and their branches are drawn (1 = as drawn for a bolt one cell long).")]
+        [SerializeField, Min(0.1f)] private float _xStrikeWidth = 1.1f;
+
         [Header("Black hole (shockwave gem)")]
         [Tooltip("The metal ring.")]
         [SerializeField] private Sprite _blackHoleRing;
@@ -119,8 +144,14 @@ namespace Game.Runtime.Config
         public float LaserThickness => _laserThickness;
         public FireTiming LaserTiming => new FireTiming(_laserWindup, _laserSecondsPerCell, _laserHold, _laserLength);
 
-        // The X gem and the black hole get their effects (and timings) later; until then they fire instantly.
-        public FireTimings FireTimings => new FireTimings(LaserTiming, default, default, _chainDelay);
+        public Sprite[] XStrikes => _xStrikes;
+        public float XFadeSeconds => _xFadeSeconds;
+        public float XFlickerSeconds => _xFlickerSeconds;
+        public float XStrikeWidth => _xStrikeWidth;
+        public FireTiming XTiming => new FireTiming(_xWindup, _xSecondsPerCell, _xHold, _xLength);
+
+        // The black hole gets its effect (and timing) later; until then it fires instantly.
+        public FireTimings FireTimings => new FireTimings(LaserTiming, XTiming, default, _chainDelay);
 
         /// <summary>The sprite a special gem shows while it fires.</summary>
         public Sprite GetFiringOverlay(PieceKind kind)
