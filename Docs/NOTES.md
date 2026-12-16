@@ -563,3 +563,9 @@ Development build `Builds/economy_check.apk` (106 s build, 64 MB, built from the
 - **Code and assets:** `BoardMotion.SpiralIn`, `TurnResolver` (double black hole fire) (Core); `BlackHoles`, `PieceTweener` (`Suck`), `BoardView`, `SpecialGemSet` (timings) (Runtime); 32 swirl frames and the hole in `Art/Vfx/Special/BlackHole`; scene object `BlackHoles`.
 - **Verified:** 738 EditMode tests pass (tests written first for the double and the spiral). Play mode: frame captures of a black hole in the middle, in a corner, setting off a line gem, and two combined; 12 turns with all special gems mixed (32 fired) matched the model cell by cell. Garbage probe over 6 turns that open black holes: no difference from idle.
 - **Next:** all special gems and their combos now have their effects (the combos planned as D4 were done with each gem). Then phase E, per-gem hit reactions. Not checked on the phone yet.
+
+## Art batch 2, phase E1: ice gem hit reaction (Week 6 polish)
+- **What the player sees:** a broken ice gem throws shards of itself that spin out and fall, with a few white glints. Three shards on a normal match, six when a special gem breaks it.
+- **Code and assets:** `GemDebris`, `GemDebrisSet`, `BoardView` (`GemBroke`, `Rebuilt`), `MatchDust`; six ice shards and a glint in `Art/Vfx/Debris`; `SO_GemDebrisSet`; scene object `GemDebris`.
+- **Verified:** 738 EditMode tests pass. Play mode: frame captures of a normal match and a laser hit; 12 turns with all special gems mixed (34 fired) matched the model cell by cell. Garbage probe over 6 turns: turn median not above idle.
+- **Next:** E2 the other four gems, E3 direction per hit type and a phone check.
