@@ -346,9 +346,25 @@ namespace Game.Tests.EditMode.Board
         }
 
         [Test]
-        public void Resolve_ComboOfTwoShockwaves_HasNoEffectYet()
+        public void Resolve_ComboOfTwoShockwaves_OpensOneBlackHoleWhereThePlayerMovedTo()
         {
-            Assert.That(Fires(ResolveCombo(PieceKind.Shockwave, PieceKind.Shockwave, new GridPosition(3, 3))), Is.Empty);
+            var fires = Fires(ResolveCombo(PieceKind.Shockwave, PieceKind.Shockwave, new GridPosition(3, 3)));
+
+            Assert.That(fires.Count, Is.EqualTo(1));
+            Assert.That(fires[0].SpecialKind, Is.EqualTo(PieceKind.Shockwave));
+            Assert.That(fires[0].From, Is.EqualTo(new GridPosition(3, 3)));
+            Assert.That(fires[0].Color, Is.Not.EqualTo(PieceColor.None));
+        }
+
+        [TestCase(0, 0)]
+        [TestCase(6, 6)]
+        [TestCase(5, 1)]
+        [TestCase(2, 3)]
+        public void Resolve_ComboOfTwoShockwaves_EveryOtherGemIsPulledIntoThatHole(int x, int y)
+        {
+            var steps = ResolveCombo(PieceKind.Shockwave, PieceKind.Shockwave, new GridPosition(3, 3));
+
+            Assert.That(CauseOfClearAt(steps, x, y), Is.EqualTo(0));
         }
     }
 }

@@ -6414,6 +6414,7 @@ MonoBehaviour:
   _specialAnimator: {fileID: 1790709781}
   _laserBeams: {fileID: 579995955}
   _lightningStrikes: {fileID: 962829457}
+  _blackHoles: {fileID: 948600366}
   _swapSeconds: 0.15
   _refuseOutSeconds: 0.28
   _refuseHoldSeconds: 0.06
@@ -7149,6 +7150,56 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.ContentSizeFitter
   m_HorizontalFit: 0
   m_VerticalFit: 2
+--- !u!1 &948600365
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 948600367}
+  - component: {fileID: 948600366}
+  m_Layer: 0
+  m_Name: BlackHoles
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &948600366
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 948600365}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5027e0957a166f246955915118b5ea16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Runtime::Game.Runtime.Effects.BlackHoles
+  _set: {fileID: 11400000, guid: 1d51a9a657f552849a13097ac5e577f2, type: 2}
+  _material: {fileID: 2100000, guid: 770067216dbe83344998d492aec9801f, type: 2}
+  _holeSortingOrder: -5
+  _flashSortingOrder: 22
+  _poolSize: 8
+  _debugMode: 0
+--- !u!4 &948600367
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 948600365}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &952517007
 GameObject:
   m_ObjectHideFlags: 0
@@ -15058,6 +15109,7 @@ SceneRoots:
   - {fileID: 1790709782}
   - {fileID: 579995956}
   - {fileID: 962829458}
+  - {fileID: 948600367}
   - {fileID: 892074233}
   - {fileID: 923837536}
   - {fileID: 322373889}

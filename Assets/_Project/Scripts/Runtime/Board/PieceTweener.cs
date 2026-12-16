@@ -22,7 +22,10 @@ namespace Game.Runtime.Board
         Merge = 4,
 
         /// <summary>A quick shove away from an impact and back to where it was (gems next to a hit).</summary>
-        Nudge = 5
+        Nudge = 5,
+
+        /// <summary>Spirals clockwise into a black hole while shrinking, then returns the gem to the pool.</summary>
+        Suck = 6
     }
 
     /// <summary>
@@ -65,6 +68,9 @@ namespace Game.Runtime.Board
 
         /// <summary>How much a merging gem has shrunk when it reaches the special gem (0.6 = 40% of its size left).</summary>
         public float MergeShrink { get; set; } = 0.6f;
+
+        /// <summary>How far round a black hole a gem travels on its way in, in turns.</summary>
+        public float SuckTurns { get; set; } = 0.75f;
 
         /// <summary>True while any animation has not finished.</summary>
         public bool HasActive => _count > 0;
@@ -121,7 +127,7 @@ namespace Game.Runtime.Board
         {
             for (var i = 0; i < _count; i++)
             {
-                if (_tweens[i].Motion == PieceMotion.Clear || _tweens[i].Motion == PieceMotion.Merge)
+                if (_tweens[i].Motion == PieceMotion.Clear || _tweens[i].Motion == PieceMotion.Merge || _tweens[i].Motion == PieceMotion.Suck)
                     _pool.Release(_tweens[i].Piece);
             }
 
@@ -196,6 +202,19 @@ namespace Game.Runtime.Board
                     piece.transform.position = Vector3.Lerp(tween.From, tween.To, pull);
                     var mergeScale = 1f - MergeShrink * pull;
                     piece.transform.localScale = new Vector3(mergeScale, mergeScale, 1f);
+                    return false;
+
+                case PieceMotion.Suck:
+                    if (t >= 1f)
+                    {
+                        _pool.Release(piece);
+                        return true;
+                    }
+
+                    BoardMotion.SpiralIn(t, tween.From.x - tween.To.x, tween.From.y - tween.To.y, SuckTurns, out var spiralX, out var spiralY);
+                    piece.transform.position = new Vector3(tween.To.x + spiralX, tween.To.y + spiralY, tween.From.z);
+                    var suckScale = 1f - BoardMotion.EaseInQuad(t);
+                    piece.transform.localScale = new Vector3(suckScale, suckScale, 1f);
                     return false;
 
                 case PieceMotion.Nudge:

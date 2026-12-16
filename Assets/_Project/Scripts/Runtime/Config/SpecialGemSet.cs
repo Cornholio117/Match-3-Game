@@ -136,6 +136,67 @@ namespace Game.Runtime.Config
         [Tooltip("How long one flash is shown, in seconds.")]
         [SerializeField, Min(0.01f)] private float _lightningSeconds = 0.12f;
 
+        [Header("Black hole firing")]
+        [Tooltip("The swirl under the hole, a seamless loop. The frames are mirrored from the source art so it spins clockwise.")]
+        [SerializeField] private Sprite[] _swirlFrames = new Sprite[0];
+
+        [Tooltip("The dark disc on top of the swirl.")]
+        [SerializeField] private Sprite _holeSprite;
+
+        [Tooltip("The ring that flashes out as the hole closes.")]
+        [SerializeField] private Sprite _holeFlash;
+
+        [SerializeField] private Color _holeFlashColor = new Color(0.78f, 0.55f, 1f, 1f);
+
+        [SerializeField, Min(1f)] private float _swirlFramesPerSecond = 20f;
+
+        [Tooltip("Width of the hole and its swirl, in cells.")]
+        [SerializeField, Min(1f)] private float _holeWidth = 5.5f;
+
+        [Tooltip("Width in cells when two black holes are combined and take the whole board.")]
+        [SerializeField, Min(1f)] private float _holeBoardWidth = 10f;
+
+        [Tooltip("Seconds the hole takes to open, including its small overshoot.")]
+        [SerializeField, Min(0.05f)] private float _holeOpenSeconds = 0.35f;
+
+        [Tooltip("Seconds the hole takes to shrink shut.")]
+        [SerializeField, Min(0.05f)] private float _holeCloseSeconds = 0.35f;
+
+        [Tooltip("Seconds the closing flash lasts. It ends together with the effect.")]
+        [SerializeField, Min(0.05f)] private float _holeFlashSeconds = 0.35f;
+
+        [Tooltip("Seconds from ignition until the hole starts pulling the gems next to it.")]
+        [SerializeField, Min(0f)] private float _holeWindup = 0.35f;
+
+        [Tooltip("Seconds later each ring of gems further out starts to be pulled.")]
+        [SerializeField, Min(0f)] private float _holeSecondsPerCell = 0.07f;
+
+        [Tooltip("Seconds the black hole gem itself takes to shrink into its hole.")]
+        [SerializeField, Min(0.05f)] private float _holeSelfSeconds = 0.35f;
+
+        [Tooltip("Seconds from ignition until the hole has closed and its flash is over. Gems above wait this long before they fall.")]
+        [SerializeField, Min(0.5f)] private float _holeLength = 1.85f;
+
+        [Tooltip("Seconds one gem takes to spiral from its cell into the hole.")]
+        [SerializeField, Min(0.05f)] private float _suckSeconds = 0.6f;
+
+        [Tooltip("How far round the hole a gem travels on its way in, in turns (1 = a full circle). Always clockwise.")]
+        [SerializeField, Range(0f, 2f)] private float _suckTurns = 0.75f;
+
+        public Sprite[] SwirlFrames => _swirlFrames;
+        public Sprite HoleSprite => _holeSprite;
+        public Sprite HoleFlash => _holeFlash;
+        public Color HoleFlashColor => _holeFlashColor;
+        public float SwirlFramesPerSecond => _swirlFramesPerSecond;
+        public float HoleWidth => _holeWidth;
+        public float HoleBoardWidth => _holeBoardWidth;
+        public float HoleOpenSeconds => _holeOpenSeconds;
+        public float HoleCloseSeconds => _holeCloseSeconds;
+        public float HoleFlashSeconds => _holeFlashSeconds;
+        public float SuckSeconds => _suckSeconds;
+        public float SuckTurns => _suckTurns;
+        public FireTiming ShockwaveTiming => new FireTiming(_holeWindup, _holeSecondsPerCell, _holeSelfSeconds, _holeLength);
+
         public Sprite[] LaserHorizontal => _laserHorizontal;
         public Sprite[] LaserVertical => _laserVertical;
         public float PulseFramesPerSecond => _pulseFramesPerSecond;
@@ -150,8 +211,7 @@ namespace Game.Runtime.Config
         public float XStrikeWidth => _xStrikeWidth;
         public FireTiming XTiming => new FireTiming(_xWindup, _xSecondsPerCell, _xHold, _xLength);
 
-        // The black hole gets its effect (and timing) later; until then it fires instantly.
-        public FireTimings FireTimings => new FireTimings(LaserTiming, XTiming, default, _chainDelay);
+        public FireTimings FireTimings => new FireTimings(LaserTiming, XTiming, ShockwaveTiming, _chainDelay);
 
         /// <summary>The sprite a special gem shows while it fires.</summary>
         public Sprite GetFiringOverlay(PieceKind kind)

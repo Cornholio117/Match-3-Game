@@ -159,5 +159,49 @@ namespace Game.Tests.EditMode.Board
         {
             Assert.That(BoardMotion.EaseInOutSine(t), Is.EqualTo(expected).Within(0.0001f));
         }
+
+        [Test]
+        public void SpiralIn_AtTheStart_IsWhereTheGemWas()
+        {
+            BoardMotion.SpiralIn(0f, 2f, -1f, 0.75f, out var x, out var y);
+
+            Assert.That(x, Is.EqualTo(2f).Within(0.0001f));
+            Assert.That(y, Is.EqualTo(-1f).Within(0.0001f));
+        }
+
+        [Test]
+        public void SpiralIn_AtTheEnd_IsInTheCentre()
+        {
+            BoardMotion.SpiralIn(1f, 2f, -1f, 0.75f, out var x, out var y);
+
+            Assert.That(x, Is.EqualTo(0f).Within(0.0001f));
+            Assert.That(y, Is.EqualTo(0f).Within(0.0001f));
+        }
+
+        // With y pointing up, clockwise from the right goes down, from the top goes right, and so on.
+        [TestCase(1f, 0f, 0f, -1f)]
+        [TestCase(0f, 1f, 1f, 0f)]
+        [TestCase(-1f, 0f, 0f, 1f)]
+        [TestCase(0f, -1f, -1f, 0f)]
+        public void SpiralIn_FromAnySide_TurnsClockwise(float startX, float startY, float towardX, float towardY)
+        {
+            BoardMotion.SpiralIn(0.3f, startX, startY, 0.75f, out var x, out var y);
+
+            Assert.That(x * towardX + y * towardY, Is.GreaterThan(0.05f));
+        }
+
+        [Test]
+        public void SpiralIn_AsTimePasses_OnlyGetsCloserToTheCentre()
+        {
+            var previous = float.MaxValue;
+            for (var i = 0; i <= 20; i++)
+            {
+                BoardMotion.SpiralIn(i / 20f, 2f, 1f, 0.75f, out var x, out var y);
+                var distance = x * x + y * y;
+
+                Assert.That(distance, Is.LessThanOrEqualTo(previous + 0.0001f));
+                previous = distance;
+            }
+        }
     }
 }

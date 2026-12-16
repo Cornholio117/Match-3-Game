@@ -8,6 +8,21 @@ namespace Game.Core.Board
     /// </summary>
     public static class BoardMotion
     {
+        /// <summary>
+        /// Where a gem being pulled into a black hole is at time t (0 to 1), relative to the hole's centre. It starts at
+        /// (startX, startY), turns clockwise (y pointing up) by up to the given number of turns and speeds up as it closes in.
+        /// </summary>
+        public static void SpiralIn(float t, float startX, float startY, float turns, out float x, out float y)
+        {
+            var pull = EaseInQuad(t);
+            var angle = -turns * 2.0 * Math.PI * pull;
+            var cos = (float)Math.Cos(angle);
+            var sin = (float)Math.Sin(angle);
+            var left = 1f - pull;
+            x = (startX * cos - startY * sin) * left;
+            y = (startX * sin + startY * cos) * left;
+        }
+
         /// <summary>Starts fast and settles softly: for gems that slide to a place (a swap).</summary>
         public static float EaseOutQuad(float t)
         {

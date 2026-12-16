@@ -387,7 +387,12 @@ namespace Game.Core.Board
 
                 if (firstKind == PieceKind.Shockwave && secondKind == PieceKind.Shockwave)
                 {
+                    // One black hole, where the player moved to, big enough for the whole board. The other gem is pulled in too.
+                    _firing = _fireSteps.Count;
+                    _fireSteps.Add(BoardStep.Fire(board.GetPiece(center), PieceKind.Shockwave, center));
                     AddWholeBoard(board);
+                    _causes[first] = _firing;
+                    _firing = -1;
                 }
                 else if (firstKind == PieceKind.Shockwave || secondKind == PieceKind.Shockwave)
                 {

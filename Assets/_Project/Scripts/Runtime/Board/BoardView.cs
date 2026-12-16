@@ -31,6 +31,9 @@ namespace Game.Runtime.Board
         [Tooltip("Draws the lightning of X gems that fire.")]
         [SerializeField] private LightningStrikes _lightningStrikes;
 
+        [Tooltip("Draws the black holes of shockwave gems that fire.")]
+        [SerializeField] private BlackHoles _blackHoles;
+
         [Header("Swap")]
         [Tooltip("Seconds for two gems to trade places.")]
         [SerializeField, Min(0.01f)] private float _swapSeconds = 0.15f;
@@ -152,6 +155,8 @@ namespace Game.Runtime.Board
                 _laserBeams.CancelAll();
             if (_lightningStrikes != null)
                 _lightningStrikes.CancelAll();
+            if (_blackHoles != null)
+                _blackHoles.CancelAll();
             _selected = null;
             ReleaseAll();
 
@@ -381,6 +386,8 @@ namespace Game.Runtime.Board
             _tweener.ClearGrowShare = _clearGrowShare;
             _tweener.PopPeak = _popScale;
             _tweener.SquashDepth = _squashDepth;
+            if (_specialGems != null)
+                _tweener.SuckTurns = _specialGems.SuckTurns;
         }
 
         // Starts the effect of every special gem that fires in the wave, each at its ignition time.
@@ -401,6 +408,13 @@ namespace Game.Runtime.Board
                     continue;
                 }
 
+                if (fire.SpecialKind == PieceKind.Shockwave)
+                {
+                    if (_blackHoles != null)
+                        _blackHoles.Play(CellToWorld(cell), TakesWholeBoard(steps, start, f), at);
+                    continue;
+                }
+
                 if (_laserBeams == null || !cell.IsInside(_width, _height))
                     continue;
 
@@ -412,6 +426,46 @@ namespace Game.Runtime.Board
                 else if (fire.SpecialKind == PieceKind.LineVertical)
                     _laserBeams.Play(piece, fire.SpecialKind, CellToWorld(cell), cell.Y + 0.5f, _height - cell.Y - 0.5f, at);
             }
+        }
+
+        // A shockwave gem on its own breaks at most a 5x5 square. A hole that takes more gems than that is the combo.
+        private bool TakesWholeBoard(List<BoardStep> steps, int start, int fireIndex)
+        {
+            var taken = 0;
+            var clears = start + _timeline.FireCount;
+            for (var i = clears; i < clears + _timeline.ClearCount; i++)
+            {
+                if (steps[i].Cause == fireIndex)
+                    taken++;
+            }
+
+            return taken > 25;
+        }
+
+        // The black hole a cleared gem goes into: its own if it is the gem that opened one, or the one that broke it.
+        // A special gem with an effect of its own is not pulled in.
+        private bool TryGetBlackHole(List<BoardStep> steps, int firstFire, BoardStep clear, out GridPosition hole, out bool isItsOwn)
+        {
+            for (var f = 0; f < _timeline.FireCount; f++)
+            {
+                var fire = steps[firstFire + f];
+                if (fire.Color == PieceColor.None || fire.From != clear.From)
+                    continue;
+
+                hole = fire.From;
+                isItsOwn = true;
+                return fire.SpecialKind == PieceKind.Shockwave;
+            }
+
+            isItsOwn = false;
+            if (clear.Cause >= 0 && steps[firstFire + clear.Cause].SpecialKind == PieceKind.Shockwave)
+            {
+                hole = steps[firstFire + clear.Cause].From;
+                return true;
+            }
+
+            hole = default;
+            return false;
         }
 
         // Gems of a 4+ match fly into the new special gem; every other cleared gem grows a little and shrinks in place,
@@ -430,7 +484,21 @@ namespace Game.Runtime.Board
                 var delay = _timeline.GetBreakTime(i - start);
                 last = Mathf.Max(last, delay);
 
-                if (steps[i].MergesIntoSpecial)
+                var hole = default(GridPosition);
+                var ownHole = false;
+                var sucked = _blackHoles != null && !steps[i].MergesIntoSpecial
+                    && TryGetBlackHole(steps, start - _timeline.FireCount, steps[i], out hole, out ownHole);
+
+                if (sucked)
+                {
+                    // The gem that opened the hole shrinks away while it opens; the others spiral in when it reaches them.
+                    var selfSeconds = _specialGems.ShockwaveTiming.Hold;
+                    if (ownHole)
+                        _tweener.Add(piece, PieceMotion.Suck, position, position, now + delay - selfSeconds, selfSeconds);
+                    else
+                        _tweener.Add(piece, PieceMotion.Suck, position, CellToWorld(hole), now + delay, _specialGems.SuckSeconds);
+                }
+                else if (steps[i].MergesIntoSpecial)
                 {
                     _tweener.Add(piece, PieceMotion.Merge, position, CellToWorld(steps[i].To), now + delay, _mergeSeconds);
                     _popsStartAt = Mathf.Max(_popsStartAt, now + delay + _mergeSeconds);
@@ -440,7 +508,7 @@ namespace Game.Runtime.Board
                     _tweener.Add(piece, PieceMotion.Clear, position, position, now + delay, _clearSeconds);
                 }
 
-                if (steps[i].Cause >= 0)
+                if (steps[i].Cause >= 0 && !sucked)
                     _pendingBreaks.Add(new PendingBreak { Time = now + delay, Cell = cell, Color = steps[i].Color });
             }
 
