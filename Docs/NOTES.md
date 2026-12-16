@@ -569,3 +569,9 @@ Development build `Builds/economy_check.apk` (106 s build, 64 MB, built from the
 - **Code and assets:** `GemDebris`, `GemDebrisSet`, `BoardView` (`GemBroke`, `Rebuilt`), `MatchDust`; six ice shards and a glint in `Art/Vfx/Debris`; `SO_GemDebrisSet`; scene object `GemDebris`.
 - **Verified:** 738 EditMode tests pass. Play mode: frame captures of a normal match and a laser hit; 12 turns with all special gems mixed (34 fired) matched the model cell by cell. Garbage probe over 6 turns: turn median not above idle.
 - **Next:** E2 the other four gems, E3 direction per hit type and a phone check.
+
+## Art batch 2, phase E2: the other four gems break (Week 6 polish)
+- **What the player sees:** magma breaks into rock chunks with embers that drift up, the amethyst geode cracks in two and sprays splinters, emerald rock crumbles and loose crystals drop out, gold breaks into heavy chunks with gold glitter.
+- **Code and assets:** `GemDebrisSet` got a second layer of pieces per gem ("bits", with delay, tint, additive drawing and negative gravity for embers), `GemDebris` throws both; shards and bits cut from the gem sprites in `Art/Vfx/Debris`; all five entries on `SO_GemDebrisSet`.
+- **Verified:** 738 EditMode tests pass. Play mode: frame captures of a laser through each gem; 12 turns with all special gems mixed (33 fired) matched the model cell by cell. Garbage probe over 6 turns: turn median not above idle.
+- **Next:** E3, direction of the pieces per hit type, and a phone check.
