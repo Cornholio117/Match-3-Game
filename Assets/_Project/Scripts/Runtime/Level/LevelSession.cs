@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Game.Core.Analytics;
 using Game.Core.Board;
 using Game.Core.Content;
 using Game.Core.Economy;
@@ -57,6 +58,7 @@ namespace Game.Runtime.Level
         private HammerBooster _hammer;
         private HammerPresenter _hammerPresenter;
         private ScoreFeedbackPresenter _scoreFeedback;
+        private LevelAnalytics _levelAnalytics;
         private AssetSlot<Sprite> _backgroundSlot;
         private AssetSlot<LevelConfig> _levelSlot;
         private int _startTicket;
@@ -233,6 +235,7 @@ namespace Game.Runtime.Level
             // One set of rules for the real count and for the live preview, so they cannot disagree.
             var rules = new ScoreRules();
             _progress = new LevelProgress(level.GoalType, level.GoalAmount, level.GoalColor, level.Moves, rules);
+            _levelAnalytics = new LevelAnalytics(_bootstrap.Analytics, _progress, _levelIndex);
             _scoreFeedback = new ScoreFeedbackPresenter(_progress, rules, _hud, _floatingScores);
             _hudPresenter = new HudPresenter(_progress, _hud);
             _levelEndPresenter = new LevelEndPresenter(_progress, stack, Player, _bootstrap.Wallet, new RewardCalculator(_bootstrap.Economy), _levelIndex);
@@ -244,6 +247,7 @@ namespace Game.Runtime.Level
 
         private void EnablePresenters()
         {
+            _levelAnalytics.Enable();
             _hudPresenter.Enable();
             _levelEndPresenter.Enable();
             _winPresenter.Enable();
@@ -269,6 +273,7 @@ namespace Game.Runtime.Level
             _winPresenter.Disable();
             _levelEndPresenter.Disable();
             _hudPresenter.Disable();
+            _levelAnalytics.Disable();
         }
 
         private void HandleTurnPlayed(List<BoardStep> steps)

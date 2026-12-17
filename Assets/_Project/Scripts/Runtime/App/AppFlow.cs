@@ -1,3 +1,4 @@
+using Game.Core.Analytics;
 using Game.Core.Economy;
 using Game.Core.UI;
 using Game.Runtime.Board;
@@ -37,6 +38,7 @@ namespace Game.Runtime.App
         private MainMenuPresenter _mainMenuPresenter;
         private LevelSelectPresenter _levelSelectPresenter;
         private ShopPresenter _shopPresenter;
+        private ShopAnalytics _shopAnalytics;
         private CoinCounterPresenter[] _coinPresenters;
 
         /// <summary>The screen that is showing now.</summary>
@@ -56,7 +58,9 @@ namespace Game.Runtime.App
 
             var wallet = _bootstrap.Wallet;
             var boosters = _bootstrap.Boosters;
-            _shopPresenter = new ShopPresenter(new ShopModel(wallet, boosters, _bootstrap.Economy), wallet, boosters, _shop, this);
+            var shop = new ShopModel(wallet, boosters, _bootstrap.Economy);
+            _shopPresenter = new ShopPresenter(shop, wallet, boosters, _shop, this);
+            _shopAnalytics = new ShopAnalytics(_bootstrap.Analytics, shop);
             _coinPresenters = new CoinCounterPresenter[_coinCounters.Length];
             for (var i = 0; i < _coinCounters.Length; i++)
                 _coinPresenters[i] = new CoinCounterPresenter(wallet, _coinCounters[i]);
@@ -70,6 +74,7 @@ namespace Game.Runtime.App
             _mainMenuPresenter.Enable();
             _levelSelectPresenter.Enable();
             _shopPresenter.Enable();
+            _shopAnalytics.Enable();
             for (var i = 0; i < _coinPresenters.Length; i++)
                 _coinPresenters[i].Enable();
         }
@@ -82,6 +87,7 @@ namespace Game.Runtime.App
             _mainMenuPresenter.Disable();
             _levelSelectPresenter.Disable();
             _shopPresenter.Disable();
+            _shopAnalytics.Disable();
             for (var i = 0; i < _coinPresenters.Length; i++)
                 _coinPresenters[i].Disable();
         }

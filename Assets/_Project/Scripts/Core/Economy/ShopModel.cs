@@ -16,6 +16,9 @@ namespace Game.Core.Economy
         private readonly BoosterInventory _inventory;
         private readonly EconomyRules _rules;
 
+        /// <summary>Raised after a hammer was bought, with the coins it cost.</summary>
+        public event Action<int> HammerBought;
+
         public ShopModel(Wallet wallet, BoosterInventory inventory, EconomyRules rules)
         {
             _wallet = wallet ?? throw new ArgumentNullException(nameof(wallet));
@@ -33,6 +36,7 @@ namespace Game.Core.Economy
                 return BuyResult.NotEnoughCoins;
 
             _inventory.AddHammers(1);
+            HammerBought?.Invoke(_rules.HammerPrice);
             return BuyResult.Bought;
         }
     }

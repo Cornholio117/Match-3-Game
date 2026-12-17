@@ -1,6 +1,7 @@
 using Game.Core.Content;
 using Game.Core.Economy;
 using Game.Core.Services;
+using Game.Runtime.Analytics;
 using Game.Runtime.Config;
 using Game.Runtime.Content;
 using Game.Runtime.Economy;
@@ -29,7 +30,11 @@ namespace Game.Runtime
 
         public ISaveService Save { get; private set; }
         public IAudioService Audio { get; private set; }
-        public IAnalyticsService Analytics { get; private set; }
+
+        /// <summary>Firebase on a device. Nothing in the Editor, so test play does not show up as player behaviour.</summary>
+        public IAnalyticsService Analytics => _analytics ??= Application.isEditor ? new NullAnalyticsService() : new FirebaseAnalyticsService();
+
+        private IAnalyticsService _analytics;
 
         private IAssetLoader<Sprite> _spriteLoader;
         private IAssetLoader<LevelConfig> _levelLoader;
@@ -69,7 +74,7 @@ namespace Game.Runtime
 
             Save = _useFileSave ? (ISaveService)new FileSaveService(Application.persistentDataPath) : new NullSaveService();
             Audio = new NullAudioService();
-            Analytics = new NullAnalyticsService();
+            _ = Analytics; // created now, so Firebase is starting up while the menu shows
 
             if (_debugMode)
                 GameLog.Info(nameof(Bootstrap), $"Services created (save: {(_useFileSave ? Application.persistentDataPath : "off")}).");
