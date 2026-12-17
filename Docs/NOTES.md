@@ -580,3 +580,9 @@ Development build `Builds/economy_check.apk` (106 s build, 64 MB, built from the
 - **What the player sees:** a laser splits gems to the two sides of its beam, lightning bursts them faster with a white-hot flash, and the pickaxe drives the pieces up and away from the pick. Normal matches are unchanged.
 - **Code and assets:** `DebrisMotion` and `BreakHit` (Core); `BoardView`, `BoardController`, `GemDebris`, `GemDebrisSet`, `MatchDust` (Runtime).
 - **Verified:** 760 EditMode tests pass (22 new, written first). Play mode: frame captures of all three hits; 12 turns with all special gems mixed (41 fired) matched the model cell by cell. Garbage probe over 6 turns: turn median not above idle. Development build installed on the S21 FE, level 1 opens at 60 fps with no errors.
+
+## Week 7 day 1: analytics
+- **Events:** `level_start` (level), `level_win` (level, score, moves_left, stars), `level_fail` (level, score, goal_type, goal_progress, goal), `spend_virtual_currency` (item_name, virtual_currency_name, value).
+- **Setup on a new machine:** put your own `google-services.json` in `Assets/_Project/Settings/`. The Firebase packages are local tarballs in `GooglePackages/`.
+- **See events live:** `adb shell setprop debug.firebase.analytics.app com.johnober.geocrush`, then Firebase console > Analytics > DebugView. Turn off with `adb shell setprop debug.firebase.analytics.app .none.`
+- **Verified:** 769 EditMode tests pass (9 new). Play mode with a printing service: start and fail events correct. S21 FE development build: `level_start` logged and uploaded (HTTP 204).

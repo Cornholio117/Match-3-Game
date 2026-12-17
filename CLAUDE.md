@@ -48,8 +48,9 @@ SDKs planned for later weeks (analytics, ads mediation, IAP, crash reporting, re
 
 Update this line when the phase changes:
 
-**Current week: 5 — game loop + uGUI.** Weeks 1–4 are done: C# foundations, setup, and the core board
-(swap, match, cascades, line/diagonal/shockwave gems, combos). Week 5 adds the HUD (moves, score), win/lose flow and menus.
+**Current week: 7 — third-party SDKs.** Weeks 1–6 are done: C# foundations, setup, the core board, the game loop
+with uGUI menus, and save/economy/Addressables plus art polish. Week 7 adds analytics, rewarded ads, IAP, crash reporting,
+remote config and one native Android call.
 
 Weekly focus:
 1–2 C# + patterns · 3 setup · 4 core gameplay · 5 loop + uGUI · 6 save/economy/Addressables ·
