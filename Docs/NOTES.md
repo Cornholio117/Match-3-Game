@@ -586,3 +586,10 @@ Development build `Builds/economy_check.apk` (106 s build, 64 MB, built from the
 - **Setup on a new machine:** put your own `google-services.json` in `Assets/_Project/Settings/`. The Firebase packages are local tarballs in `GooglePackages/`.
 - **See events live:** `adb shell setprop debug.firebase.analytics.app com.johnober.geocrush`, then Firebase console > Analytics > DebugView. Turn off with `adb shell setprop debug.firebase.analytics.app .none.`
 - **Verified:** 769 EditMode tests pass (9 new). Play mode with a printing service: start and fail events correct. S21 FE development build: `level_start` logged and uploaded (HTTP 204).
+
+## Week 7 day 2: rewarded ads (LevelPlay)
+- **What the player sees:** after losing a level, the Lose popup offers "Watch a video +5 moves" while an ad is ready. Watching to the end gives 5 moves and the level plays on; closing early gives nothing. Once per attempt. `level_revive` is logged to analytics.
+- **Setup:** package `com.unity.services.levelplay` 9.7.1; codes on `SO_AdsConfig` (App Key and rewarded Ad unit ID, extra moves, retry and reward-wait seconds). LevelPlay dashboard: app geoCrush (Android, not live, COPPA partially directed), ad unit `Rewarded_ExtraMoves`.
+- **Test ads on a device:** add the phone's Advertising ID under Setup > Test devices, choose ironSource Bidding and press Test ads. It took about two minutes to start filling; the service retries every 30 s. Without it the log says "Mediation No fill". `Bootstrap` has a debug switch that opens LevelPlay's Test Suite. Game log lines only appear on a device when ENABLE_LOGS is defined (Android scripting defines).
+- **Verified:** 801 EditMode tests pass (16 new). Editor: mock ad flow ends with the level in progress and 5 moves, and the next ad loads. S21 FE: test ad loaded and played, reward granted.
+- **Next:** the button is a copy of Retry and needs its own look (UI art pass); add more ad networks and the age screen before release.
