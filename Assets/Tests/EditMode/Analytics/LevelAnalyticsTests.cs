@@ -109,5 +109,18 @@ namespace Game.Tests.EditMode.Analytics
 
             Assert.That(_service.Names, Is.EqualTo(new[] { "level_start" }));
         }
+
+        [Test]
+        public void LevelRevived_AfterALoss_LogsLevelRevive()
+        {
+            var progress = ScoreLevel(3000, 1);
+            Track(progress);
+            progress.ApplyTurn(new List<BoardStep>());
+
+            progress.Revive(5);
+
+            Assert.That(_service.Names, Is.EqualTo(new[] { "level_start", "level_fail", "level_revive" }));
+            Assert.That(_service.Number(2, "level"), Is.EqualTo(3));
+        }
     }
 }

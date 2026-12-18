@@ -239,5 +239,60 @@ namespace Game.Tests.EditMode.Level
             Assert.That(progress.Score, Is.GreaterThanOrEqualTo(30));
             Assert.That(progress.Moves.Remaining, Is.EqualTo(19));
         }
+
+        [Test]
+        public void Revive_LostLevel_GivesMovesAndPlaysOn()
+        {
+            var progress = new LevelProgress(LevelGoalType.Score, 3000, PieceColor.None, 1, new ScoreRules());
+            progress.ApplyTurn(new List<BoardStep>());
+            var states = new List<LevelState>();
+            progress.StateChanged += states.Add;
+
+            progress.Revive(5);
+
+            Assert.That(progress.State, Is.EqualTo(LevelState.InProgress));
+            Assert.That(progress.Moves.Remaining, Is.EqualTo(5));
+            Assert.That(states, Is.EqualTo(new[] { LevelState.InProgress }));
+        }
+
+        [Test]
+        public void Revive_LevelStillInProgress_DoesNothing()
+        {
+            var progress = new LevelProgress(LevelGoalType.Score, 3000, PieceColor.None, 3, new ScoreRules());
+
+            progress.Revive(5);
+
+            Assert.That(progress.Moves.Remaining, Is.EqualTo(3));
+        }
+
+        [Test]
+        public void Revive_WonLevel_DoesNothing()
+        {
+            var progress = new LevelProgress(LevelGoalType.Score, 10, PieceColor.None, 3, new ScoreRules());
+            var steps = new List<BoardStep>();
+            for (var x = 0; x < 3; x++)
+                steps.Add(BoardStep.Clear(PieceColor.Red, new GridPosition(x, 0)));
+            progress.ApplyTurn(steps);
+
+            progress.Revive(5);
+
+            Assert.That(progress.State, Is.EqualTo(LevelState.Won));
+            Assert.That(progress.Moves.Remaining, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void Revive_ThenAMoveThatReachesTheGoal_WinsTheLevel()
+        {
+            var progress = new LevelProgress(LevelGoalType.Score, 10, PieceColor.None, 1, new ScoreRules());
+            progress.ApplyTurn(new List<BoardStep>());
+            progress.Revive(2);
+            var steps = new List<BoardStep>();
+            for (var x = 0; x < 3; x++)
+                steps.Add(BoardStep.Clear(PieceColor.Red, new GridPosition(x, 0)));
+
+            progress.ApplyTurn(steps);
+
+            Assert.That(progress.State, Is.EqualTo(LevelState.Won));
+        }
     }
 }

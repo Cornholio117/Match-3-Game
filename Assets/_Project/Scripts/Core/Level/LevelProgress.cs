@@ -86,6 +86,19 @@ namespace Game.Core.Level
                 SetState(LevelState.Lost);
         }
 
+        /// <summary>
+        /// Gives a lost level more moves and plays it on (the reward for an ad watched after losing). Does nothing
+        /// unless the level is lost: a level in progress or won must not gain moves this way.
+        /// </summary>
+        public void Revive(int moves)
+        {
+            if (State != LevelState.Lost || moves <= 0)
+                return;
+
+            Moves.Add(moves);
+            SetState(LevelState.InProgress);
+        }
+
         private static int CountCleared(List<BoardStep> steps, PieceColor color)
         {
             var count = 0;

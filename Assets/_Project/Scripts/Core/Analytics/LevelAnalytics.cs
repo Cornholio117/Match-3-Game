@@ -11,6 +11,7 @@ namespace Game.Core.Analytics
         private readonly LevelProgress _progress;
         private readonly int _levelNumber;
         private bool _enabled;
+        private bool _lost;
 
         public LevelAnalytics(IAnalyticsService analytics, LevelProgress progress, int levelIndex)
         {
@@ -42,7 +43,20 @@ namespace Game.Core.Analytics
 
         private void HandleStateChanged(LevelState state)
         {
-            if (state == LevelState.Won)
+            if (state == LevelState.InProgress)
+            {
+                // Only a lost level goes back to in progress: the player watched an ad and got more moves.
+                if (_lost)
+                {
+                    _lost = false;
+                    _analytics.LogEvent("level_revive",
+                        new AnalyticsParameter("level", _levelNumber),
+                        new AnalyticsParameter("score", _progress.Score),
+                        new AnalyticsParameter("goal_progress", _progress.GoalProgress),
+                        new AnalyticsParameter("goal", _progress.GoalAmount));
+                }
+            }
+            else if (state == LevelState.Won)
             {
                 _analytics.LogEvent("level_win",
                     new AnalyticsParameter("level", _levelNumber),
@@ -52,6 +66,7 @@ namespace Game.Core.Analytics
             }
             else if (state == LevelState.Lost)
             {
+                _lost = true;
                 _analytics.LogEvent("level_fail",
                     new AnalyticsParameter("level", _levelNumber),
                     new AnalyticsParameter("score", _progress.Score),

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Game.Core.Ads;
 using Game.Core.Analytics;
 using Game.Core.Board;
 using Game.Core.Content;
@@ -32,6 +33,9 @@ namespace Game.Runtime.Level
         [SerializeField] private EndPopupView _winPopup;
         [SerializeField] private EndPopupView _losePopup;
 
+        [Tooltip("The \"Watch a video for extra moves\" button on the lose popup.")]
+        [SerializeField] private ExtraMovesButtonView _extraMovesButton;
+
         [Tooltip("The hammer button on the HUD.")]
         [SerializeField] private HammerButtonView _hammerButton;
 
@@ -59,6 +63,7 @@ namespace Game.Runtime.Level
         private HammerPresenter _hammerPresenter;
         private ScoreFeedbackPresenter _scoreFeedback;
         private LevelAnalytics _levelAnalytics;
+        private ExtraMovesPresenter _extraMovesPresenter;
         private AssetSlot<Sprite> _backgroundSlot;
         private AssetSlot<LevelConfig> _levelSlot;
         private int _startTicket;
@@ -83,7 +88,7 @@ namespace Game.Runtime.Level
 
         private void Awake()
         {
-            if (_bootstrap == null || _board == null || _hud == null || _popups == null || _pausePopup == null || _winPopup == null || _losePopup == null || _hammerButton == null || _background == null || _floatingScores == null
+            if (_bootstrap == null || _board == null || _hud == null || _popups == null || _pausePopup == null || _winPopup == null || _losePopup == null || _hammerButton == null || _extraMovesButton == null || _background == null || _floatingScores == null
                 || _catalog == null || _catalog.Count == 0)
             {
                 GameLog.Error(nameof(LevelSession), $"Missing board, HUD, popup or level catalog reference on {name}");
@@ -243,6 +248,8 @@ namespace Game.Runtime.Level
             _hammer = new HammerBooster(_bootstrap.Boosters, _progress, _bootstrap.Economy.HammersPerLevel);
             _hammerPresenter = new HammerPresenter(_hammer, _bootstrap.Boosters, _hammerButton);
             _losePresenter = new EndPopupPresenter(_losePopup, stack, PopupId.Lose, _progress, _levelEndPresenter, this);
+            _extraMovesButton.ShowMoves(_bootstrap.ExtraMovesFromAd);
+            _extraMovesPresenter = new ExtraMovesPresenter(new ExtraMovesOffer(_bootstrap.Ads, _progress, _bootstrap.ExtraMovesFromAd), _extraMovesButton, stack);
         }
 
         private void EnablePresenters()
@@ -252,6 +259,7 @@ namespace Game.Runtime.Level
             _levelEndPresenter.Enable();
             _winPresenter.Enable();
             _losePresenter.Enable();
+            _extraMovesPresenter.Enable();
             _hammer.Changed += HandleHammerChanged;
             _hammer.Enable();
             _hammerPresenter.Enable();
@@ -269,6 +277,7 @@ namespace Game.Runtime.Level
             _hammer.Disable();
             _hammer.Changed -= HandleHammerChanged;
             _board.SetHammerArmed(false);
+            _extraMovesPresenter.Disable();
             _losePresenter.Disable();
             _winPresenter.Disable();
             _levelEndPresenter.Disable();
