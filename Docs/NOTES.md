@@ -593,3 +593,11 @@ Development build `Builds/economy_check.apk` (106 s build, 64 MB, built from the
 - **Test ads on a device:** add the phone's Advertising ID under Setup > Test devices, choose ironSource Bidding and press Test ads. It took about two minutes to start filling; the service retries every 30 s. Without it the log says "Mediation No fill". `Bootstrap` has a debug switch that opens LevelPlay's Test Suite. Game log lines only appear on a device when ENABLE_LOGS is defined (Android scripting defines).
 - **Verified:** 801 EditMode tests pass (16 new). Editor: mock ad flow ends with the level in progress and 5 moves, and the next ad loads. S21 FE: test ad loaded and played, reward granted.
 - **Next:** the button is a copy of Retry and needs its own look (UI art pass); add more ad networks and the age screen before release.
+
+## Week 7 day 3: in-app purchases (Unity IAP 5.6.2)
+- **What the player sees:** the Shop has a second button: "500 coins" with the store's own price in the player's currency. While the store has not answered, or cannot sell, it says "Coins not available". After paying, "+500 coins!".
+- **Setup:** package `com.unity.purchasing` 5.6.2; product `coins_500` (consumable) and its coins on `SO_StoreConfig`. For a real purchase it also has to exist in the Google Play Console (Monetize > In-app products) with the same id.
+- **Files:** `IStoreService`, `PurchaseLedger`, `CoinPackDelivery`, `CoinPackPresenter`, `PurchaseAnalytics`, save v3 (Core); `UnityIapStoreService`, `StoreSession`, `StoreConfig`, `ShopView` (Runtime).
+- **Verified:** 832 EditMode tests pass (31 new; four old save-format tests updated for v3). Editor with Unity's fake store: store connects, price shows, the fake "Buy" dialog was accepted, coins went 110 to 610, and the save file moved from version 2 to 3 with the coins and the transaction id in one write. Android build succeeds and has the BILLING permission; installed on the S21 FE, where the shop was not looked at.
+- **Not verified:** a real purchase on a device, and the crash-then-repeat case outside unit tests (both need a Play Console account and a test track).
+- **Next:** day 4, crash reporting and remote config. Open from earlier days: age screen, more ad networks, a look for the extra-moves button.
