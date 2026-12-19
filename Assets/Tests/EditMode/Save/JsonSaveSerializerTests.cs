@@ -11,7 +11,7 @@ namespace Game.Tests.EditMode.Save
         {
             var json = new JsonSaveSerializer().ToJson(new SaveSnapshot(1, new[] { 3, 1, 0 }));
 
-            Assert.That(json, Is.EqualTo("{\"_version\":1,\"_levelStars\":[3,1,0],\"_coins\":0,\"_hammers\":0}"));
+            Assert.That(json, Is.EqualTo("{\"_version\":1,\"_levelStars\":[3,1,0],\"_coins\":0,\"_hammers\":0,\"_deliveredPurchases\":[]}"));
         }
 
         [Test]

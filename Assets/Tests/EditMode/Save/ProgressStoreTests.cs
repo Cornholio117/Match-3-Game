@@ -47,7 +47,7 @@ namespace Game.Tests.EditMode.Save
 
             NewStore(save).Save(progress, new Wallet(), new BoosterInventory());
 
-            Assert.That(save.Get(Key), Is.EqualTo("{\"_version\":1,\"_levelStars\":[2,0,0],\"_coins\":0,\"_hammers\":0}"));
+            Assert.That(save.Get(Key), Is.EqualTo("{\"_version\":1,\"_levelStars\":[2,0,0],\"_coins\":0,\"_hammers\":0,\"_deliveredPurchases\":[]}"));
         }
 
         [Test]

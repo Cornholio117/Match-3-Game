@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace Game.Runtime.UI
 {
     /// <summary>The shop screen on screen: the coins, the hammers owned, a Buy button with its price, and Back. It only reports taps.</summary>
-    public sealed class ShopView : MonoBehaviour, IShopView
+    public sealed class ShopView : MonoBehaviour, IShopView, ICoinPackView
     {
         [Header("References")]
         [SerializeField] private TMP_Text _coinsLabel;
@@ -16,8 +16,19 @@ namespace Game.Runtime.UI
         [SerializeField] private Button _buyButton;
         [SerializeField] private Button _backButton;
 
+        [Header("Coin pack (real money)")]
+        [SerializeField] private Button _coinPackButton;
+        [Tooltip("The price, on the button.")]
+        [SerializeField] private TMP_Text _coinPackLabel;
+
+        [Tooltip("The pack's content above the button, for example \"500 coins\".")]
+        [SerializeField] private TMP_Text _coinPackTitle;
+        [Tooltip("A short line under the button about the last purchase.")]
+        [SerializeField] private TMP_Text _coinPackMessage;
+
         public event Action BuyHammerClicked;
         public event Action BackClicked;
+        public event Action BuyClicked;
 
         private void Awake()
         {
@@ -35,6 +46,9 @@ namespace Game.Runtime.UI
 
             if (_backButton != null)
                 _backButton.onClick.AddListener(HandleBackButton);
+
+            if (_coinPackButton != null)
+                _coinPackButton.onClick.AddListener(HandleCoinPackButton);
         }
 
         private void OnDisable()
@@ -44,6 +58,51 @@ namespace Game.Runtime.UI
 
             if (_backButton != null)
                 _backButton.onClick.RemoveListener(HandleBackButton);
+
+            if (_coinPackButton != null)
+                _coinPackButton.onClick.RemoveListener(HandleCoinPackButton);
+        }
+
+        private void HandleCoinPackButton()
+        {
+            BuyClicked?.Invoke();
+        }
+
+        // These change only when the store answers or a purchase ends, never every frame.
+        public void ShowOffer(int coins, string price)
+        {
+            if (_coinPackTitle != null)
+                _coinPackTitle.text = coins + " <sprite=0>";
+
+            if (_coinPackLabel != null)
+                _coinPackLabel.text = price;
+
+            if (_coinPackButton != null)
+                _coinPackButton.interactable = true;
+        }
+
+        public void ShowUnavailable()
+        {
+            if (_coinPackTitle != null)
+                _coinPackTitle.text = "Coins not available";
+
+            if (_coinPackLabel != null)
+                _coinPackLabel.text = "-";
+
+            if (_coinPackButton != null)
+                _coinPackButton.interactable = false;
+        }
+
+        public void SetBusy(bool busy)
+        {
+            if (_coinPackButton != null)
+                _coinPackButton.interactable = !busy;
+        }
+
+        public void ShowMessage(string message)
+        {
+            if (_coinPackMessage != null)
+                _coinPackMessage.text = message;
         }
 
         // SetText with number arguments writes into the text buffer without creating a string (R5.1).

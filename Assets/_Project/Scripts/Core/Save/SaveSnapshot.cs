@@ -3,7 +3,7 @@ using System;
 namespace Game.Core.Save
 {
     /// <summary>
-    /// What is written to disk, as plain data: the format version, the best stars per level, coins and hammers. It carries a version
+    /// What is written to disk, as plain data: the format version, the best stars per level, coins, hammers and the store purchases already delivered. It carries a version
     /// so an older save can be upgraded when the format changes instead of being thrown away.
     /// </summary>
     public sealed class SaveSnapshot
@@ -19,12 +19,16 @@ namespace Game.Core.Save
         /// <summary>The hammers the player owns (version 2 and later; 0 in a version 1 file).</summary>
         public int Hammers { get; }
 
-        public SaveSnapshot(int version, int[] levelStars, int coins = 0, int hammers = 0)
+        /// <summary>The store transaction ids already delivered, oldest first (version 3 and later; empty before).</summary>
+        public string[] DeliveredPurchases { get; }
+
+        public SaveSnapshot(int version, int[] levelStars, int coins = 0, int hammers = 0, string[] deliveredPurchases = null)
         {
             Version = version;
             LevelStars = levelStars ?? throw new ArgumentNullException(nameof(levelStars));
             Coins = coins;
             Hammers = hammers;
+            DeliveredPurchases = deliveredPurchases ?? new string[0];
         }
     }
 }

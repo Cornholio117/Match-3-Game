@@ -14,14 +14,19 @@ namespace Game.Runtime.Save
         [SerializeField] private int[] _levelStars;
         [SerializeField] private int _coins;
         [SerializeField] private int _hammers;
+        [SerializeField] private string[] _deliveredPurchases;
 
         public int Version => _version;
         public int[] LevelStars => _levelStars;
         public int Coins => _coins;
         public int Hammers => _hammers;
 
-        public SaveDataDto(int version, int[] levelStars, int coins, int hammers)
+        /// <summary>Null in a file written before version 3.</summary>
+        public string[] DeliveredPurchases => _deliveredPurchases;
+
+        public SaveDataDto(int version, int[] levelStars, int coins, int hammers, string[] deliveredPurchases)
         {
+            _deliveredPurchases = deliveredPurchases;
             _version = version;
             _levelStars = levelStars;
             _coins = coins;

@@ -10,11 +10,19 @@ namespace Game.Core.Services
 
         public long Number { get; }
 
+        /// <summary>The decimal value (for money); 0 when the parameter is a whole number or a text.</summary>
+        public double Decimal { get; }
+
+        /// <summary>True when the parameter is a decimal number.</summary>
+        public bool IsDecimal { get; }
+
         public AnalyticsParameter(string name, long number)
         {
             Name = name;
             Text = null;
             Number = number;
+            Decimal = 0;
+            IsDecimal = false;
         }
 
         public AnalyticsParameter(string name, string text)
@@ -22,6 +30,17 @@ namespace Game.Core.Services
             Name = name;
             Text = text;
             Number = 0;
+            Decimal = 0;
+            IsDecimal = false;
+        }
+
+        public AnalyticsParameter(string name, double value)
+        {
+            Name = name;
+            Text = null;
+            Number = 0;
+            Decimal = value;
+            IsDecimal = true;
         }
     }
 

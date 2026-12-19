@@ -64,7 +64,12 @@ namespace Game.Runtime.Analytics
             for (var i = 0; i < parameters.Length; i++)
             {
                 var p = parameters[i];
-                converted[i] = p.Text != null ? new Parameter(p.Name, p.Text) : new Parameter(p.Name, p.Number);
+                if (p.Text != null)
+                    converted[i] = new Parameter(p.Name, p.Text);
+                else if (p.IsDecimal)
+                    converted[i] = new Parameter(p.Name, p.Decimal);
+                else
+                    converted[i] = new Parameter(p.Name, p.Number);
             }
 
             FirebaseAnalytics.LogEvent(name, converted);

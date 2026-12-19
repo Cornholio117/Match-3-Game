@@ -16,9 +16,9 @@ namespace Game.Tests.EditMode.Save
         }
 
         [Test]
-        public void Create_CurrentVersion_IsTwo()
+        public void Create_CurrentVersion_IsThree()
         {
-            Assert.That(SaveMigrations.Create().CurrentVersion, Is.EqualTo(2));
+            Assert.That(SaveMigrations.Create().CurrentVersion, Is.EqualTo(3));
         }
 
         [Test]
@@ -33,12 +33,12 @@ namespace Game.Tests.EditMode.Save
         }
 
         [Test]
-        public void TryMigrate_VersionOneSnapshot_ComesOutAsVersionTwo()
+        public void TryMigrate_VersionOneSnapshot_ComesOutAsTheCurrentVersion()
         {
             var result = SaveMigrations.Create().TryMigrate(new SaveSnapshot(1, new[] { 2 }), out var output);
 
             Assert.That(result, Is.EqualTo(MigrationResult.Ok));
-            Assert.That(output.Version, Is.EqualTo(2));
+            Assert.That(output.Version, Is.EqualTo(3));
         }
 
         [Test]
@@ -91,7 +91,7 @@ namespace Game.Tests.EditMode.Save
         }
 
         [Test]
-        public void Save_WithTheRealMigrator_WritesVersionTwoWithCoinsAndHammers()
+        public void Save_WithTheRealMigrator_WritesVersionThreeWithCoinsAndHammers()
         {
             var save = new InMemorySaveService();
             var wallet = new Wallet();
@@ -99,7 +99,7 @@ namespace Game.Tests.EditMode.Save
 
             RealStore(save).Save(new PlayerProgress(2), wallet, new BoosterInventory());
 
-            Assert.That(save.Get(Key), Is.EqualTo("{\"_version\":2,\"_levelStars\":[0,0],\"_coins\":15,\"_hammers\":0}"));
+            Assert.That(save.Get(Key), Is.EqualTo("{\"_version\":3,\"_levelStars\":[0,0],\"_coins\":15,\"_hammers\":0,\"_deliveredPurchases\":[]}"));
         }
 
         [Test]

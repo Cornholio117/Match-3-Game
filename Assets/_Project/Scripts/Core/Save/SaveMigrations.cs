@@ -12,10 +12,16 @@ namespace Game.Core.Save
             return new SaveSnapshot(2, old.LevelStars, 0, 0);
         }
 
+        /// <summary>Version 3 adds the ids of delivered store purchases, so a purchase is never delivered twice. Old players start with none.</summary>
+        public static SaveSnapshot V2ToV3(SaveSnapshot old)
+        {
+            return new SaveSnapshot(3, old.LevelStars, old.Coins, old.Hammers, new string[0]);
+        }
+
         /// <summary>The migrator the game uses: every step, in order.</summary>
         public static SaveMigrator Create()
         {
-            return new SaveMigrator(V1ToV2);
+            return new SaveMigrator(V1ToV2, V2ToV3);
         }
     }
 }

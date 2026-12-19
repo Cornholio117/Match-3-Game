@@ -20,6 +20,8 @@ namespace Game.Tests.EditMode.Analytics
 
         public string Text(int eventIndex, string parameter) => Find(eventIndex, parameter).Text;
 
+        public double Decimal(int eventIndex, string parameter) => Find(eventIndex, parameter).Decimal;
+
         private AnalyticsParameter Find(int eventIndex, string parameter)
         {
             return _events[eventIndex].Parameters.Single(p => p.Name == parameter);

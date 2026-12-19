@@ -1,6 +1,8 @@
 using Game.Core.Economy;
 using Game.Core.Level;
 using Game.Core.Save;
+using Game.Core.Store;
+using System;
 using Game.Runtime.Level;
 using UnityEngine;
 
@@ -28,6 +30,13 @@ namespace Game.Runtime.Save
         private PlayerProgress _player;
         private Wallet _wallet;
         private BoosterInventory _boosters;
+        private PurchaseLedger _purchases;
+
+        /// <summary>True once the saved progress has been read into the models (or there was none).</summary>
+        public bool IsLoaded { get; private set; }
+
+        /// <summary>Raised once, right after the saved progress was loaded.</summary>
+        public event Action Loaded;
 
         private void Awake()
         {
@@ -45,8 +54,9 @@ namespace Game.Runtime.Save
             _player = _session.Player;
             _wallet = _bootstrap.Wallet;
             _boosters = _bootstrap.Boosters;
+            _purchases = _bootstrap.PurchasedTransactions;
 
-            var result = _store.Load(_player, _wallet, _boosters);
+            var result = _store.Load(_player, _wallet, _boosters, _purchases);
             if (result == LoadResult.Corrupt || result == LoadResult.NewerVersion)
                 GameLog.Error(nameof(ProgressSaver), $"Saved progress could not be used ({result}); a copy was kept and the game starts fresh.");
             else if (_debugMode)
@@ -56,6 +66,9 @@ namespace Game.Runtime.Save
             _player.LevelStarsChanged += HandleStarsChanged;
             _wallet.CoinsChanged += HandleCoinsChanged;
             _boosters.HammersChanged += HandleHammersChanged;
+
+            IsLoaded = true;
+            Loaded?.Invoke();
         }
 
         private void OnDestroy()
@@ -73,35 +86,42 @@ namespace Game.Runtime.Save
         private void OnApplicationPause(bool paused)
         {
             if (paused)
-                SaveNow();
+                SaveIfLoaded();
         }
 
         private void OnApplicationQuit()
         {
-            SaveNow();
+            SaveIfLoaded();
         }
 
         private void HandleStarsChanged(int levelIndex)
         {
-            SaveNow();
+            SaveIfLoaded();
         }
 
         private void HandleCoinsChanged(int coins)
         {
-            SaveNow();
+            SaveIfLoaded();
         }
 
         private void HandleHammersChanged(int hammers)
         {
-            SaveNow();
+            SaveIfLoaded();
         }
 
-        private void SaveNow()
+        private void SaveIfLoaded()
+        {
+            if (_store != null)
+                SaveNow();
+        }
+
+        /// <summary>Writes everything to disk now. Used by purchase delivery, which must not confirm before this has returned.</summary>
+        public void SaveNow()
         {
             if (_store == null)
-                return;
+                throw new InvalidOperationException("Progress has not been loaded yet, so it cannot be saved.");
 
-            _store.Save(_player, _wallet, _boosters);
+            _store.Save(_player, _wallet, _boosters, _purchases);
 
             if (_debugMode)
                 GameLog.Info(nameof(ProgressSaver), $"saved, stars {_player.TotalStars}, coins {_wallet.Coins}, hammers {_boosters.Hammers}");

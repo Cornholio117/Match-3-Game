@@ -3,12 +3,14 @@ using Game.Core.Content;
 using Game.Core.Economy;
 using Game.Core.Services;
 using Game.Core.Ads;
+using Game.Core.Store;
 using Game.Runtime.Ads;
 using Game.Runtime.Analytics;
 using Game.Runtime.Config;
 using Game.Runtime.Content;
 using Game.Runtime.Economy;
 using Game.Runtime.Save;
+using Game.Runtime.Store;
 using UnityEngine;
 
 namespace Game.Runtime
@@ -32,6 +34,10 @@ namespace Game.Runtime
         [Tooltip("The LevelPlay codes and the value of a watched ad (SO_AdsConfig).")]
         [SerializeField] private AdsConfig _adsConfig;
 
+        [Header("Store")]
+        [Tooltip("What the shop sells for real money (SO_StoreConfig).")]
+        [SerializeField] private StoreConfig _storeConfig;
+
         [Header("Debug")]
         [SerializeField] private bool _debugMode;
 
@@ -46,9 +52,20 @@ namespace Game.Runtime
 
         private IAnalyticsService _analytics;
         private IAdsService _ads;
+        private IStoreService _store;
+        private PurchaseLedger _purchasedTransactions;
 
         /// <summary>Rewarded ads through LevelPlay on Android; no ads anywhere else yet.</summary>
         public IAdsService Ads => _ads ??= CreateAds();
+
+        /// <summary>Sells things for real money: Unity IAP on Android (its fake store in the Editor), nothing elsewhere yet. Not connected until Connect is called.</summary>
+        public IStoreService Store => _store ??= CreateStore();
+
+        /// <summary>The store purchases already delivered. One instance for the whole run; ProgressSaver loads and saves it.</summary>
+        public PurchaseLedger PurchasedTransactions => _purchasedTransactions ??= new PurchaseLedger();
+
+        /// <summary>The coin pack the shop sells.</summary>
+        public CoinPack CoinPack => new CoinPack(_storeConfig.CoinPackProductId, _storeConfig.CoinPackCoins);
 
         /// <summary>Moves a player gets for watching a rewarded ad to the end.</summary>
         public int ExtraMovesFromAd => _adsConfig.ExtraMoves;
@@ -92,18 +109,30 @@ namespace Game.Runtime
 #endif
         }
 
+        private IStoreService CreateStore()
+        {
+#if UNITY_ANDROID
+            return new UnityIapStoreService(new[] { _storeConfig.CoinPackProductId });
+#else
+            return new NullStoreService();
+#endif
+        }
+
         private void OnDestroy()
         {
-            if (_ads is IDisposable disposable)
-                disposable.Dispose();
+            if (_ads is IDisposable disposableAds)
+                disposableAds.Dispose();
+
+            if (_store is IDisposable disposableStore)
+                disposableStore.Dispose();
         }
 
         // Awake is the right place: services must exist before any other script reads them in Start.
         private void Awake()
         {
-            if (_economyConfig == null || _adsConfig == null)
+            if (_economyConfig == null || _adsConfig == null || _storeConfig == null)
             {
-                GameLog.Error(nameof(Bootstrap), $"Missing economy or ads config on {name}");
+                GameLog.Error(nameof(Bootstrap), $"Missing economy, ads or store config on {name}");
                 enabled = false;
                 return;
             }
