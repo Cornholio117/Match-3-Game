@@ -3,10 +3,14 @@ using Game.Core.Content;
 using Game.Core.Economy;
 using Game.Core.Services;
 using Game.Core.Ads;
+using Game.Core.Crash;
+using Game.Core.Remote;
 using Game.Core.Store;
 using Game.Runtime.Ads;
 using Game.Runtime.Analytics;
 using Game.Runtime.Config;
+using Game.Runtime.Crash;
+using Game.Runtime.Remote;
 using Game.Runtime.Content;
 using Game.Runtime.Economy;
 using Game.Runtime.Save;
@@ -38,8 +42,15 @@ namespace Game.Runtime
         [Tooltip("What the shop sells for real money (SO_StoreConfig).")]
         [SerializeField] private StoreConfig _storeConfig;
 
+        [Header("Remote config")]
+        [Tooltip("Seconds a downloaded set of server values is reused before the server is asked again. Use 0 while testing so a change shows at once; about 3600 for players.")]
+        [SerializeField, Min(0)] private int _remoteFetchSeconds = 3600;
+
         [Header("Debug")]
         [SerializeField] private bool _debugMode;
+
+        [Tooltip("Development builds only: crashes the game on purpose about 15 seconds after it starts, to see a report arrive in Crashlytics. Leave off.")]
+        [SerializeField] private bool _forceTestCrash;
 
         [Tooltip("Opens LevelPlay's Test Suite on start (a screen that checks every ad network). Development builds only; leave off for normal play.")]
         [SerializeField] private bool _launchAdsTestSuite;
@@ -53,6 +64,9 @@ namespace Game.Runtime
         private IAnalyticsService _analytics;
         private IAdsService _ads;
         private IStoreService _store;
+        private IRemoteConfigService _remoteConfig;
+        private RemoteTuning _tuning;
+        private ICrashReporter _crashReporter;
         private PurchaseLedger _purchasedTransactions;
 
         /// <summary>Rewarded ads through LevelPlay on Android; no ads anywhere else yet.</summary>
@@ -60,6 +74,15 @@ namespace Game.Runtime
 
         /// <summary>Sells things for real money: Unity IAP on Android (its fake store in the Editor), nothing elsewhere yet. Not connected until Connect is called.</summary>
         public IStoreService Store => _store ??= CreateStore();
+
+        /// <summary>Settings downloaded from a server. Nothing in the Editor, so test play always uses the built-in values.</summary>
+        public IRemoteConfigService RemoteConfig => _remoteConfig ??= Application.isEditor ? new NullRemoteConfigService() : new FirebaseRemoteConfigService(_remoteFetchSeconds);
+
+        /// <summary>Chooses between the built-in numbers and the server's.</summary>
+        public RemoteTuning Tuning => _tuning ??= new RemoteTuning(RemoteConfig);
+
+        /// <summary>Gives crash reports their story. Nothing in the Editor.</summary>
+        public ICrashReporter CrashReporter => _crashReporter ??= Application.isEditor ? new NullCrashReporter() : new FirebaseCrashReporter();
 
         /// <summary>The store purchases already delivered. One instance for the whole run; ProgressSaver loads and saves it.</summary>
         public PurchaseLedger PurchasedTransactions => _purchasedTransactions ??= new PurchaseLedger();
@@ -109,6 +132,20 @@ namespace Game.Runtime
 #endif
         }
 
+        // Development builds only, and off unless switched on in the Inspector: a way to prove a crash report really arrives.
+        private void Start()
+        {
+            if (_forceTestCrash && Debug.isDebugBuild && !Application.isEditor)
+                _ = CrashOnPurposeAsync();
+        }
+
+        private async Awaitable CrashOnPurposeAsync()
+        {
+            await Awaitable.WaitForSecondsAsync(15f, destroyCancellationToken);
+            CrashReporter.Log("about to crash on purpose (test)");
+            UnityEngine.Diagnostics.Utils.ForceCrash(UnityEngine.Diagnostics.ForcedCrashCategory.AccessViolation);
+        }
+
         private IStoreService CreateStore()
         {
 #if UNITY_ANDROID
@@ -142,6 +179,8 @@ namespace Game.Runtime
             Save = _useFileSave ? (ISaveService)new FileSaveService(Application.persistentDataPath) : new NullSaveService();
             Audio = new NullAudioService();
             _ = Analytics; // created now, so Firebase is starting up while the menu shows
+            _ = CrashReporter; // first, so what happens after it is covered
+            RemoteConfig.Fetch(); // downloads in the background; the game never waits for it
             _ = Ads; // same for the ad SDK: the first ad should be loaded before the player first loses
 
             if (_debugMode)

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Firebase;
 using Firebase.Analytics;
 using Firebase.Extensions;
+using Game.Runtime.FirebaseSupport;
 using Game.Core.Services;
 
 namespace Game.Runtime.Analytics
@@ -26,7 +27,7 @@ namespace Game.Runtime.Analytics
         public FirebaseAnalyticsService()
         {
             // The continuation runs on the main thread, so _state and _waiting are only ever touched from there.
-            FirebaseApp.CheckAndFixDependenciesAsync().ContinueWithOnMainThread(task =>
+            FirebaseGate.CheckAsync().ContinueWithOnMainThread(task =>
             {
                 if (task.IsFaulted || task.IsCanceled || task.Result != DependencyStatus.Available)
                 {

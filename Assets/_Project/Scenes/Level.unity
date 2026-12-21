@@ -12820,7 +12820,9 @@ MonoBehaviour:
   _economyConfig: {fileID: 11400000, guid: 8c4f9622f2acab347b11604697919730, type: 2}
   _adsConfig: {fileID: 11400000, guid: 552ce9c4f6fd4124782e694e83b0ebd7, type: 2}
   _storeConfig: {fileID: 11400000, guid: 3c5b0fe93e3b1634ca57a846c5c9eee3, type: 2}
+  _remoteFetchSeconds: 3600
   _debugMode: 0
+  _forceTestCrash: 0
   _launchAdsTestSuite: 0
 --- !u!1 &1641186455
 GameObject:
