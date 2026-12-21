@@ -601,3 +601,10 @@ Development build `Builds/economy_check.apk` (106 s build, 64 MB, built from the
 - **Verified:** 832 EditMode tests pass (31 new; four old save-format tests updated for v3). Editor with Unity's fake store: store connects, price shows, the fake "Buy" dialog was accepted, coins went 110 to 610, and the save file moved from version 2 to 3 with the coins and the transaction id in one write. Android build succeeds and has the BILLING permission; installed on the S21 FE, where the shop was not looked at.
 - **Not verified:** a real purchase on a device, and the crash-then-repeat case outside unit tests (both need a Play Console account and a test track).
 - **Next:** day 4, crash reporting and remote config. Open from earlier days: age screen, more ad networks, a look for the extra-moves button.
+
+## Week 7 day 4: crash reports and remote config
+- **Remote config:** parameter `moves_level_N` (Number) on the Firebase console. Verified on the S21 FE: published `moves_level_1 = 15` and level 1 showed 15 moves. The first fetch after install can finish after the first level starts; then 12 shows once and the saved value is used at the next start. Out-of-range or missing values fall back to the built-in moves (tested).
+- **Crash reports:** Crashlytics needs no switch in the console; the page changes when the first report arrives. A forced crash (`Bootstrap` debug switch, development builds only, off) produced a SIGSEGV issue within a few minutes, from the S21 FE, with key `level = 1` and breadcrumbs `screen_view`, `level 1 started`, `level_start`, `about to crash on purpose (test)`. Reports are sent at the next start of the app.
+- **Bug found on the device:** see D-Remote1 (shared FirebaseGate). Nothing from the broken build was committed.
+- **Verified:** 848 EditMode tests pass (17 new); Editor run with a pretend server (nothing, 17, 0, 5000 gives 12, 17, 12, 12); Android build succeeds.
+- **Next:** day 5, one native Android call (haptics when a special gem fires). Open: debug symbol upload, age screen, more ad networks, a look for the extra-moves button, a real purchase test.
