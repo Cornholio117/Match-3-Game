@@ -265,3 +265,10 @@ Format:
 **Why:** The server can be unreachable, empty or wrong, and the players must never pay for that. The gate exists because a bug found on the phone: the crash reporter asked a second time, threw inside `Bootstrap.Awake` and `LevelSession`, and so the remote download never started and the HUD and popups were never switched on. The Editor cannot show this class of bug (its services are stand-ins), so a Firebase change needs a run on the device.
 **Rule kept:** an SDK wrapper never throws into the game; what the player sees is enabled before analytics and crash notes.
 **Open:** native crash stack traces show "Missing Build ID" until the debug symbols are uploaded to Firebase. Crashes in C# code are readable without it.
+
+## D-Haptics1 — A native Android call for short taps, only for big moments (2026-12-25)
+**Decision:** The game talks to `IHapticsService` (Core); `AndroidHapticsService` (Runtime) calls Android's `Vibrator` through `AndroidJavaObject`. Only special gems going off and the pickaxe vibrate. Each gem gets a short tap at the moment it blasts (silent while it charges), so a chain is felt one gem at a time. Rarer gems are a little longer and stronger: line 80 ms at 80 of 255, diagonal 130 ms at 95, 5-match 250 ms fading from 110, pickaxe 80 ms at 110. `HapticRules` (Core, tested) turns the hits of a wave into one pattern.
+**Why:** Unity's `Handheld.Vibrate()` has one fixed long buzz. The numbers were tuned by feel on the S21 FE: 25 to 45 ms taps felt too short, and buzzes as long as the animation (up to 1.85 s, up to full strength) felt far too much.
+**Limits:** Android 7.1 cannot set a strength, so it gets the same rhythm at the phone's default. The `VIBRATE` permission comes from `Haptics.androidlib`.
+**Open:** The game needs an option to turn vibration off before release (there is no settings screen yet).
+**Alternatives considered:** A buzz on special gem creation (removed: not wanted); one buzz for a whole chain (the gems merged into one); a third-party haptics package (not needed for one call).

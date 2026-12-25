@@ -608,3 +608,12 @@ Development build `Builds/economy_check.apk` (106 s build, 64 MB, built from the
 - **Bug found on the device:** see D-Remote1 (shared FirebaseGate). Nothing from the broken build was committed.
 - **Verified:** 848 EditMode tests pass (17 new); Editor run with a pretend server (nothing, 17, 0, 5000 gives 12, 17, 12, 12); Android build succeeds.
 - **Next:** day 5, one native Android call (haptics when a special gem fires). Open: debug symbol upload, age screen, more ad networks, a look for the extra-moves button, a real purchase test.
+
+## Week 7 day 5: native Android call (haptics)
+- **What the player sees:** a short tap when a special gem blasts, one per gem in a chain, and a hit for the pickaxe. See D-Haptics1.
+- **Files:** `Core/Haptics` (rules, pattern, interface, stand-in), `AndroidHapticsService`, `HapticsFeedback` (on `BoardView`, lengths and strengths in the Inspector), `BoardView.SpecialFired`, `Bootstrap`.
+- **Checking a buzz without feeling it:** `adb shell dumpsys vibrator_manager` lists what the game actually played, with lengths and strengths.
+- **Verified:** 859 EditMode tests pass; S21 FE: the user judged the taps by hand.
+- **Not verified:** allocations in the Profiler (each buzz calls into Java, at most a few times per turn); Android 7.1.
+- **Built on the laptop:** no Python there, so `ServerData` was served over USB (`adb reverse tcp:8080 tcp:8080`) with `Remote.LoadPath` set to localhost for the build only. A first Android build on a new machine may need `google-services.json` reimported, or Firebase has no config.
+- **Next:** day 6, review and week 7 code tour. Open: vibration off switch, debug symbol upload, age screen, more ad networks, a real purchase test.
