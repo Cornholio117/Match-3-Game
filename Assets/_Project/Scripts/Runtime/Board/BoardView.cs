@@ -129,6 +129,12 @@ namespace Game.Runtime.Board
         /// </summary>
         public event Action<BoardWave> WavePlayed;
 
+        /// <summary>
+        /// Raised for each special gem that goes off in a wave, just before WavePlayed: its kind and the seconds from now
+        /// until it blasts. In a chain reaction each gem has its own time.
+        /// </summary>
+        public event Action<PieceKind, float> SpecialFired;
+
         /// <summary>Raised when a gem broken by a special gem's effect actually breaks, which is later than its wave's start.</summary>
         public event Action<GridPosition, PieceColor, BreakHit> GemBroke;
 
@@ -408,6 +414,7 @@ namespace Game.Runtime.Board
                 var fire = steps[start + f];
                 var cell = fire.From;
                 var at = now + _timeline.GetFireTime(f);
+                SpecialFired?.Invoke(fire.SpecialKind, _timeline.GetFireTime(f) + _specialGems.FireTimings.For(fire.SpecialKind).Windup);
 
                 if (fire.SpecialKind == PieceKind.Diagonal)
                 {

@@ -6787,6 +6787,7 @@ GameObject:
   - component: {fileID: 878711545}
   - component: {fileID: 878711546}
   - component: {fileID: 878711547}
+  - component: {fileID: 878711548}
   m_Layer: 0
   m_Name: BoardView
   m_TagString: Untagged
@@ -6883,6 +6884,30 @@ MonoBehaviour:
   _pickaxeStrike: {fileID: 936790584}
   _shockwaveRadius: 2
   _seed: 0
+  _debugMode: 0
+--- !u!114 &878711548
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 878711543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a99c7bd396ec224ba61bc8343055bba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Runtime::Game.Runtime.Effects.HapticsFeedback
+  _bootstrap: {fileID: 1625907463}
+  _board: {fileID: 878711547}
+  _boardView: {fileID: 878711545}
+  _lineMilliseconds: 80
+  _lineAmplitude: 80
+  _diagonalMilliseconds: 130
+  _diagonalAmplitude: 95
+  _shockwaveMilliseconds: 250
+  _shockwaveAmplitude: 110
+  _pickaxeMilliseconds: 80
+  _pickaxeAmplitude: 110
   _debugMode: 0
 --- !u!1 &891734663
 GameObject:

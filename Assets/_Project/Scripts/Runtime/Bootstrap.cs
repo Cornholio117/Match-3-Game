@@ -1,6 +1,8 @@
 using System;
 using Game.Core.Content;
 using Game.Core.Economy;
+using Game.Core.Haptics;
+using Game.Runtime.Haptics;
 using Game.Core.Services;
 using Game.Core.Ads;
 using Game.Core.Crash;
@@ -67,6 +69,7 @@ namespace Game.Runtime
         private IRemoteConfigService _remoteConfig;
         private RemoteTuning _tuning;
         private ICrashReporter _crashReporter;
+        private IHapticsService _haptics;
         private PurchaseLedger _purchasedTransactions;
 
         /// <summary>Rewarded ads through LevelPlay on Android; no ads anywhere else yet.</summary>
@@ -83,6 +86,9 @@ namespace Game.Runtime
 
         /// <summary>Gives crash reports their story. Nothing in the Editor.</summary>
         public ICrashReporter CrashReporter => _crashReporter ??= Application.isEditor ? new NullCrashReporter() : new FirebaseCrashReporter();
+
+        /// <summary>Vibration on an Android phone; nothing in the Editor or elsewhere.</summary>
+        public IHapticsService Haptics => _haptics ??= CreateHaptics();
 
         /// <summary>The store purchases already delivered. One instance for the whole run; ProgressSaver loads and saves it.</summary>
         public PurchaseLedger PurchasedTransactions => _purchasedTransactions ??= new PurchaseLedger();
@@ -146,6 +152,15 @@ namespace Game.Runtime
             UnityEngine.Diagnostics.Utils.ForceCrash(UnityEngine.Diagnostics.ForcedCrashCategory.AccessViolation);
         }
 
+        private IHapticsService CreateHaptics()
+        {
+#if UNITY_ANDROID
+            if (!Application.isEditor)
+                return new AndroidHapticsService();
+#endif
+            return new NullHapticsService();
+        }
+
         private IStoreService CreateStore()
         {
 #if UNITY_ANDROID
@@ -162,6 +177,9 @@ namespace Game.Runtime
 
             if (_store is IDisposable disposableStore)
                 disposableStore.Dispose();
+
+            if (_haptics is IDisposable disposableHaptics)
+                disposableHaptics.Dispose();
         }
 
         // Awake is the right place: services must exist before any other script reads them in Start.
